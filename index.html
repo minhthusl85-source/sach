@@ -46,7 +46,12 @@
       </nav>
 
       <div class="flex items-center gap-2">
-        <span class="hidden sm:inline-flex items-center gap-1.5 bg-amber-50 border border-amber-200 text-amber-800 px-3 py-1.5 rounded-xl text-xs font-bold">
+        <button id="btn-sync-sheet" onclick="loadFromSheet(true)" title="Tải lại dữ liệu từ Google Sheets"
+          class="bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
+          <i id="sync-icon" class="fa-solid fa-arrows-rotate"></i>
+          <span class="hidden sm:inline">Đồng bộ</span>
+        </button>
+        <span class="hidden lg:inline-flex items-center gap-1.5 bg-amber-50 border border-amber-200 text-amber-800 px-3 py-1.5 rounded-xl text-xs font-bold">
           <i class="fa-solid fa-coins text-amber-500"></i> <span id="user-points">120</span> Điểm Xanh
         </span>
         <button onclick="toggleCart(true)" class="relative bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 px-3.5 py-2 rounded-xl font-bold text-sm flex items-center gap-2">
@@ -77,6 +82,7 @@
         <p class="text-emerald-50 text-xl sm:text-3xl font-black leading-tight">
           "Chia sẻ tri thức - tiết kiệm chi phí"
         </p>
+        <p id="sync-status-text" class="text-xs text-emerald-100/90 mt-1.5">Đang kết nối Google Sheets...</p>
       </div>
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full lg:w-auto">
         <div class="glass rounded-2xl p-3 text-center min-w-[96px]">
@@ -385,11 +391,16 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-lg font-extrabold">Quản Lý Tài Chính Tách Bạch — Thu, Chi, Cọc & Hoàn Phí</h2>
-            <p class="text-xs text-slate-300 mt-0.5">Đã kết nối đồng bộ Google Sheets & Google Drive</p>
+            <p class="text-xs text-slate-300 mt-0.5">Đồng bộ 2 chiều Google Sheets & Google Drive</p>
           </div>
-          <button onclick="exportFinanceCSV()" class="bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
-            <i class="fa-solid fa-file-excel"></i> Xuất CSV
-          </button>
+          <div class="flex items-center gap-2">
+            <button onclick="loadFromSheet(true)" class="bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
+              <i class="fa-solid fa-arrows-rotate"></i> Tải lại từ Sheets
+            </button>
+            <button onclick="exportFinanceCSV()" class="bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
+              <i class="fa-solid fa-file-excel"></i> Xuất CSV
+            </button>
+          </div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -714,7 +725,7 @@
   <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-sm font-medium px-5 py-3 rounded-xl shadow-lg z-[90]"></div>
 
   <script>
-    // ====== KẾT NỐI GOOGLE SHEETS & GOOGLE DRIVE ======
+    // ====== KẾT NỐI ĐỒNG BỘ 2 CHIỀU GOOGLE SHEETS & GOOGLE DRIVE ======
     const API_URL = 'https://script.google.com/macros/s/AKfycbw_xh3sVlZZo35L7YP3qQQgb_h1f9qsJ8oJPuwDLYSiX4w6uqfXlMua1pd23t4khd0/exec';
 
     async function syncToSheet(action, payload) {
@@ -723,22 +734,58 @@
         await fetch(API_URL, {
           method: 'POST',
           mode: 'no-cors',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action, ...payload })
         });
       } catch (err) {
-        console.error('Lỗi đồng bộ Google Sheets:', err);
+        console.error('Lỗi ghi Google Sheets:', err);
+      }
+    }
+
+    async function loadFromSheet(showNotice = false) {
+      if (!API_URL) return;
+      const icon = document.getElementById('sync-icon');
+      const statusEl = document.getElementById('sync-status-text');
+      if (icon) icon.classList.add('fa-spin');
+      if (statusEl) statusEl.textContent = 'Đang đồng bộ dữ liệu từ Google Sheets...';
+
+      try {
+        const res = await fetch(`${API_URL}?action=getAll&t=${Date.now()}`);
+        const data = await res.json();
+        if (data.status === 'ok') {
+          books = Array.isArray(data.books) ? data.books : [];
+          orders = Array.isArray(data.orders) ? data.orders : [];
+          invoices = Array.isArray(data.invoices) ? data.invoices : [];
+          cashflow = Array.isArray(data.cashflow) ? data.cashflow : [];
+          refundRequests = Array.isArray(data.refundRequests) ? data.refundRequests : [];
+          paidPayoutKeys = Array.isArray(data.paidPayoutKeys) ? data.paidPayoutKeys : [];
+
+          saveData();
+          renderMarket();
+          if (isAdmin) renderAdmin();
+          if (statusEl) statusEl.textContent = `Đã đồng bộ Google Sheets lúc ${data.syncedAt || nowDateTime()}`;
+          if (showNotice) showToast('Đã đồng bộ dữ liệu mới nhất từ Google Sheets!');
+        } else {
+          if (statusEl) statusEl.textContent = 'Lỗi đồng bộ: ' + (data.message || 'Không rõ');
+          if (showNotice) showToast('Lỗi đồng bộ Google Sheets.');
+        }
+      } catch (err) {
+        console.error('Lỗi đọc Google Sheets:', err);
+        if (statusEl) statusEl.textContent = 'Đang dùng dữ liệu bộ nhớ tạm (chưa kết nối được Sheets)';
+        if (showNotice) showToast('Không thể kết nối Google Sheets. Kiểm tra lại link triển khai Apps Script.');
+      } finally {
+        if (icon) icon.classList.remove('fa-spin');
       }
     }
 
     const ADMIN_PASS = '123456';
-    const STORAGE_BOOKS = 'chosach_v12_books';
-    const STORAGE_ORDERS = 'chosach_v12_orders';
-    const STORAGE_INVOICES = 'chosach_v12_invoices';
-    const STORAGE_CASHFLOW = 'chosach_v12_cashflow';
-    const STORAGE_PAYOUTS = 'chosach_v12_payouts';
-    const STORAGE_REFUNDS = 'chosach_v12_refunds';
-    const STORAGE_ADMIN = 'chosach_v12_admin';
+    const STORAGE_BOOKS = 'chosach_v13_books';
+    const STORAGE_ORDERS = 'chosach_v13_orders';
+    const STORAGE_INVOICES = 'chosach_v13_invoices';
+    const STORAGE_CASHFLOW = 'chosach_v13_cashflow';
+    const STORAGE_PAYOUTS = 'chosach_v13_payouts';
+    const STORAGE_REFUNDS = 'chosach_v13_refunds';
+    const STORAGE_ADMIN = 'chosach_v13_admin';
 
     const RATES = { remote_sell: 0.10, mb_sell: 0.08, mb_rent_sgk: 0.20, mb_rent_flex: 0.30 };
     const SGK_RENT_PRICE = 80000;
@@ -764,7 +811,7 @@
 
     function nowDateTime() {
       const d = new Date();
-      return d.toLocaleDateString('vi-VN') + ' ' + d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+      return d.toLocaleDateString('vi-VN');
     }
     function currentQuarterKey() {
       const d = new Date();
@@ -786,94 +833,13 @@
       return { week: 'Cọc Thuê Tuần', month: 'Cọc Thuê Tháng', quarter: 'Cọc Thuê Quý', year: 'Cọc Thuê Năm (TK/Truyện)' }[o.duration] || 'Cọc Thuê';
     }
 
-    const INITIAL_BOOKS = [
-      {
-        id: 'b1', channel: 'mb', offerMode: 'both', category: 'SGK', type: 'bundle', grade: '10',
-        title: 'Bộ SGK Kết nối tri thức lớp 10 (10/15 quyển)', subject: 'Tổng hợp 10 môn',
-        description: 'Sách học 1 năm, đã bọc bìa nilon cẩn thận, không viết bút bi, gáy sách chắc chắn.',
-        condition: 90, aiApproved: true, status: 'available', depositStatus: 'Đã nhận tại kho MB',
-        seller: 'Nguyễn Hoàng Nam', address: 'Tiểu khu 2', commune: 'Mường Bú', province: 'Sơn La', phone: '0912 345 111',
-        images: [], items: SUBJECTS_15.slice(0, 10).map(s => ({ name: s.name, cover: s.cover, price: Math.round(s.cover * 0.5 / 1000) * 1000, sold: false })), createdAt: nowDateTime()
-      },
-      {
-        id: 'b2', channel: 'mb', offerMode: 'both', category: 'ThamKhaoTruyen', type: 'single', grade: '12',
-        title: 'Bồi dưỡng học sinh giỏi Toán 12', subject: 'Toán',
-        description: 'Sách dày 320 trang, in sắc nét, còn mới 95%, có lời giải chi tiết từng chuyên đề.',
-        originalPrice: 120000, price: 60000, condition: 95, aiApproved: true, status: 'available', depositStatus: 'Đã nhận tại kho MB',
-        seller: 'Lò Thị Mai', address: 'Lớp 12A1', commune: 'Mường Bú', province: 'Sơn La', phone: '0971 222 333',
-        images: [], createdAt: nowDateTime()
-      },
-      {
-        id: 'b3', channel: 'mb', offerMode: 'rent', category: 'ThamKhaoTruyen', type: 'single', grade: 'Chung',
-        title: 'Truyện Doraemon Tuyển Tập (Giá bìa 45k)', subject: 'Truyện tranh',
-        description: 'Bản in chính hãng NXB Kim Đồng, giấy trắng sạch, không quăn góc.',
-        originalPrice: 45000, price: 22000, condition: 92, aiApproved: true, status: 'available', depositStatus: 'Đã nhận tại kho MB',
-        seller: 'Quàng Văn Hùng', address: 'Bản Bú', commune: 'Mường Bú', province: 'Sơn La', phone: '0983 444 555',
-        images: [], createdAt: nowDateTime()
-      },
-      {
-        id: 'b4', channel: 'remote', offerMode: 'buy', category: 'QuaTang', type: 'single', grade: 'Chung',
-        title: 'Quà tặng cuộc sống - Hạt giống tâm hồn', subject: 'Kỹ năng sống',
-        description: 'Sách đọc 1 lần còn như mới, tặng kèm bookmark.',
-        originalPrice: 68000, price: 34000, condition: 90, aiApproved: true, status: 'available', depositStatus: 'Đăng tin 0đ',
-        seller: 'Phạm Đức Anh', address: 'Số 12 ngõ 5', commune: 'Dịch Vọng', province: 'Hà Nội', phone: '0904 555 666',
-        images: [], createdAt: nowDateTime()
-      }
-    ];
-
-    const INITIAL_ORDERS = [
-      {
-        id: '#RB-101', channel: 'mb', mode: 'rent', rentType: 'sgk', duration: 'year', quarterKey: currentQuarterKey(),
-        status: 'Đã duyệt • Xuất HĐ', feeStatus: 'paid', depositReturned: false, invoiceId: 'HD-2026-101',
-        buyerName: 'Lò Thị Hoa', buyerPhone: '0971 222 888', address: '10A1, Mường Bú, Sơn La',
-        carrier: 'Nhận tại Trạm MB', amount: 80000, deposit: 100000, adminFee: 16000, sellerNet: 64000,
-        items: [{ title: 'Thuê SGK cả bộ: Bộ SGK Lớp 10 (10/15 quyển)', seller: 'Nguyễn Hoàng Nam', sellerPhone: '0912 345 111', sellerAddress: 'Tiểu khu 2, Mường Bú, Sơn La', price: 80000 }],
-        dateTime: nowDateTime(), dueDate: calcDueDateByDuration('year'), returnedDate: ''
-      },
-      {
-        id: '#RB-102', channel: 'mb', mode: 'rent', rentType: 'flex', duration: 'month', quarterKey: currentQuarterKey(),
-        status: 'Đã duyệt • Xuất HĐ', feeStatus: 'paid', depositReturned: false, invoiceId: 'HD-2026-102',
-        buyerName: 'Trần Minh Quân', buyerPhone: '0988 111 444', address: '12A2, Mường Bú, Sơn La',
-        carrier: 'Nhận tại Trạm MB', amount: 30000, deposit: 60000, adminFee: 9000, sellerNet: 21000,
-        items: [{ title: 'Thuê 1 Tháng: Bồi dưỡng học sinh giỏi Toán 12', seller: 'Lò Thị Mai', sellerPhone: '0971 222 333', sellerAddress: 'Lớp 12A1, Mường Bú, Sơn La', price: 30000 }],
-        dateTime: nowDateTime(), dueDate: calcDueDateByDuration('month'), returnedDate: ''
-      },
-      {
-        id: '#SC-205', channel: 'remote', mode: 'buy', rentType: '', duration: '', quarterKey: currentQuarterKey(),
-        status: 'Đã duyệt • Xuất HĐ', feeStatus: 'paid', depositReturned: false, invoiceId: 'HD-2026-205',
-        buyerName: 'Lê Văn Tùng', buyerPhone: '0966 333 777', address: 'TP. Hải Phòng',
-        carrier: 'Viettel Post', amount: 34000, deposit: 0, adminFee: 3400, sellerNet: 30600,
-        items: [{ title: 'Quà tặng cuộc sống - Hạt giống tâm hồn', seller: 'Phạm Đức Anh', sellerPhone: '0904 555 666', sellerAddress: 'Số 12 ngõ 5, Dịch Vọng, Hà Nội', price: 34000 }],
-        dateTime: nowDateTime(), dueDate: '', returnedDate: ''
-      }
-    ];
-
-    const INITIAL_INVOICES = [
-      {
-        invoiceId: 'HD-2026-101', orderId: '#RB-101', createdAt: nowDateTime(), channel: 'mb', mode: 'rent', durationLabel: '1 Năm học',
-        buyerName: 'Lò Thị Hoa', buyerPhone: '0971 222 888', buyerAddress: '10A1, Mường Bú, Sơn La',
-        sellerName: 'Nguyễn Hoàng Nam', sellerPhone: '0912 345 111', sellerAddress: 'Tiểu khu 2, Mường Bú, Sơn La',
-        itemTitle: 'Thuê SGK cả bộ: Bộ SGK Lớp 10 (10/15 quyển)', amount: 80000, deposit: 100000, adminFee: 16000, sellerNet: 64000, dueDate: calcDueDateByDuration('year')
-      }
-    ];
-
-    const INITIAL_CASHFLOW = [
-      { id: 'cf1', dateTime: nowDateTime(), type: 'expense', amount: 15000, note: 'Mua túi bóng & băng dính đóng gói tại Trạm MB' }
-    ];
-
-    const INITIAL_REFUNDS = [
-      {
-        id: 'rf1', orderId: '#SC-205', trackingCode: 'VTP99283712', sellerName: 'Phạm Đức Anh', sellerPhone: '0904 555 666',
-        reason: 'Khách thuê bao 3 ngày, Viettel Post đã chuyển hoàn về Hà Nội.', proofImg: '', status: 'pending', createdAt: nowDateTime()
-      }
-    ];
-
-    let books = JSON.parse(localStorage.getItem(STORAGE_BOOKS)) || INITIAL_BOOKS;
-    let orders = JSON.parse(localStorage.getItem(STORAGE_ORDERS)) || INITIAL_ORDERS;
-    let invoices = JSON.parse(localStorage.getItem(STORAGE_INVOICES)) || INITIAL_INVOICES;
-    let cashflow = JSON.parse(localStorage.getItem(STORAGE_CASHFLOW)) || INITIAL_CASHFLOW;
+    // Dữ liệu mặc định rỗng để đồng bộ sạch từ Google Sheets
+    let books = JSON.parse(localStorage.getItem(STORAGE_BOOKS)) || [];
+    let orders = JSON.parse(localStorage.getItem(STORAGE_ORDERS)) || [];
+    let invoices = JSON.parse(localStorage.getItem(STORAGE_INVOICES)) || [];
+    let cashflow = JSON.parse(localStorage.getItem(STORAGE_CASHFLOW)) || [];
     let paidPayoutKeys = JSON.parse(localStorage.getItem(STORAGE_PAYOUTS)) || [];
-    let refundRequests = JSON.parse(localStorage.getItem(STORAGE_REFUNDS)) || INITIAL_REFUNDS;
+    let refundRequests = JSON.parse(localStorage.getItem(STORAGE_REFUNDS)) || [];
     let isAdmin = localStorage.getItem(STORAGE_ADMIN) === 'true';
 
     let cart = [], channelFilter = 'all', missingFilter = null, activeBundleId = null, activeRentBookId = null;
@@ -959,7 +925,7 @@
       renderMarket();
     }
 
-    function getBookSellPrice(b) { return b.type === 'bundle' ? b.items.filter(i => !i.sold).reduce((s, i) => s + i.price, 0) : b.price; }
+    function getBookSellPrice(b) { return b.type === 'bundle' ? (b.items || []).filter(i => !i.sold).reduce((s, i) => s + i.price, 0) : b.price; }
     function updateKPIs() {
       const avail = books.filter(b => b.status === 'available');
       document.getElementById('kpi-total-books').textContent = avail.length;
@@ -986,53 +952,52 @@
       reader.readAsDataURL(file);
     }
 
-    function submitRefundRequest(e) {
+    async function submitRefundRequest(e) {
       e.preventDefault();
+      const orderId = document.getElementById('rf-order-id').value.trim();
+      const matchedOrder = orders.find(x => x.id.toLowerCase() === orderId.toLowerCase());
       const rfObj = {
         id: 'rf' + Date.now(),
-        orderId: document.getElementById('rf-order-id').value.trim(),
+        orderId,
         trackingCode: document.getElementById('rf-tracking').value.trim(),
         sellerName: document.getElementById('rf-seller-name').value.trim(),
         sellerPhone: document.getElementById('rf-seller-phone').value.trim(),
         reason: document.getElementById('rf-reason').value.trim(),
         proofImg: refundProofDataUrl,
+        feeAmount: matchedOrder ? (matchedOrder.adminFee || 0) : 0,
         status: 'pending',
         createdAt: nowDateTime()
       };
       refundRequests.unshift(rfObj);
+      saveData();
 
-      // Đồng bộ lên Google Sheets & lưu ảnh minh chứng vào Google Drive
-      syncToSheet('addRefund', {
-        orderId: rfObj.orderId,
-        sellerName: rfObj.sellerName,
-        trackingCode: rfObj.trackingCode,
-        reason: rfObj.reason,
-        images: rfObj.proofImg ? [rfObj.proofImg] : [],
-        title: 'minh_chung_' + rfObj.orderId
+      await syncToSheet('addRefund', {
+        ...rfObj,
+        images: rfObj.proofImg ? [rfObj.proofImg] : []
       });
 
       refundProofDataUrl = '';
       document.getElementById('rf-proof-preview').classList.add('hidden');
       e.target.reset();
-      saveData();
-      showToast('Đã gửi yêu cầu hoàn phí 10% lên hệ thống & Google Sheets!');
+      showToast('Đã gửi yêu cầu hoàn phí 10% lên Google Sheets!');
       if (isAdmin) { switchTab('admin'); switchAdminSubTab('refunds'); }
     }
 
-    function processRefundRequest(rfId, decision) {
+    async function processRefundRequest(rfId, decision) {
       const rf = refundRequests.find(x => x.id === rfId); if (!rf) return;
       rf.status = decision;
       if (decision === 'approved') {
         const o = orders.find(x => x.id.toLowerCase() === rf.orderId.toLowerCase());
-        if (o) { o.feeStatus = 'refunded'; o.status = 'Đã hoàn phí 10% (Bom hàng)'; }
+        if (o) { o.feeStatus = 'refunded'; o.status = 'Đã hoàn phí 10%'; }
       }
       saveData(); renderAdmin();
+      await syncToSheet('processRefund', { id: rfId, decision });
       showToast(decision === 'approved' ? `Đã duyệt hoàn phí 10% cho đơn ${rf.orderId}.` : `Đã từ chối yêu cầu ${rf.orderId}.`);
     }
 
     function openBookDetailModal(id) {
       const b = books.find(x => x.id === id); if (!b) return;
-      const isMB = b.channel === 'mb', isBundle = b.type === 'bundle', rem = isBundle ? b.items.filter(i => !i.sold) : [];
+      const isMB = b.channel === 'mb', isBundle = b.type === 'bundle', rem = isBundle ? (b.items || []).filter(i => !i.sold) : [];
       const totalCountText = isBundle ? `${rem.length} quyển (trên bộ 15 quyển)` : '1 quyển';
       const allowRentFlex = isMB && b.offerMode !== 'buy' && b.category !== 'SGK', allowBuy = !isMB || b.offerMode !== 'rent';
       const fp = getFlexRentPricing(b.originalPrice);
@@ -1079,7 +1044,7 @@
         const thumbsHTML = (b.images && b.images.length > 1) ? `<div class="flex gap-1.5 px-5 pt-2">${b.images.slice(0, 4).map(src => `<img src="${src}" onclick="openImageViewer('${src}')" class="w-11 h-11 object-cover rounded-lg border border-slate-200 cursor-pointer" />`).join('')}</div>` : '';
 
         if (b.type === 'bundle') {
-          const rem = b.items.filter(i => !i.sold), totalC = rem.reduce((s, i) => s + i.cover, 0), totalP = rem.reduce((s, i) => s + i.price, 0);
+          const rem = (b.items || []).filter(i => !i.sold), totalC = rem.reduce((s, i) => s + i.cover, 0), totalP = rem.reduce((s, i) => s + i.price, 0);
           const pct = totalC ? Math.round((1 - totalP / totalC) * 100) : 0, haveNames = rem.map(i => i.name);
           const missingNames = SUBJECTS_15.map(s => s.name).filter(n => !haveNames.includes(n));
           const headerHTML = hasImg
@@ -1132,10 +1097,10 @@
       document.getElementById('modal-rent-line').classList.toggle('hidden', !showRent);
       document.getElementById('btn-modal-buy').classList.toggle('hidden', !showBuy);
       document.getElementById('modal-buy-line').classList.toggle('hidden', !showBuy);
-      const rem = b.items.filter(s => !s.sold), missingNames = SUBJECTS_15.map(s => s.name).filter(n => !rem.map(x => x.name).includes(n));
+      const rem = (b.items || []).filter(s => !s.sold), missingNames = SUBJECTS_15.map(s => s.name).filter(n => !rem.map(x => x.name).includes(n));
       document.getElementById('modal-bundle-title').textContent = b.title;
       document.getElementById('modal-bundle-sub').textContent = `${b.seller} • ${formatLoc(b)}`;
-      document.getElementById('modal-bundle-items').innerHTML = b.items.map((s, idx) => s.sold ? `<div class="p-2.5 rounded-xl border bg-slate-100 text-slate-400 text-xs flex justify-between line-through"><span>${s.name}</span><span>Đã hết</span></div>` : `<label class="p-2.5 rounded-xl border hover:border-emerald-400 bg-white cursor-pointer flex items-center justify-between gap-2 text-xs"><span class="flex items-center gap-2 font-semibold"><input type="checkbox" class="m-chk accent-emerald-600" data-idx="${idx}" checked onchange="updateModalTotals()" />${s.name}</span><span class="text-slate-600 font-bold">Bán ${fmtVND(s.price)}</span></label>`).join('');
+      document.getElementById('modal-bundle-items').innerHTML = (b.items || []).map((s, idx) => s.sold ? `<div class="p-2.5 rounded-xl border bg-slate-100 text-slate-400 text-xs flex justify-between line-through"><span>${s.name}</span><span>Đã hết</span></div>` : `<label class="p-2.5 rounded-xl border hover:border-emerald-400 bg-white cursor-pointer flex items-center justify-between gap-2 text-xs"><span class="flex items-center gap-2 font-semibold"><input type="checkbox" class="m-chk accent-emerald-600" data-idx="${idx}" checked onchange="updateModalTotals()" />${s.name}</span><span class="text-slate-600 font-bold">Bán ${fmtVND(s.price)}</span></label>`).join('');
       document.getElementById('modal-bundle-missing').innerHTML = missingNames.length ? `<strong>Thiếu (${missingNames.length}):</strong> ${missingNames.join(', ')}` : '<strong>Đủ 15/15</strong>';
       updateModalTotals(); document.getElementById('bundle-modal').classList.remove('hidden');
     }
@@ -1143,7 +1108,7 @@
     function selectAllModalItems() { document.querySelectorAll('.m-chk').forEach(c => c.checked = true); updateModalTotals(); }
     function updateModalTotals() {
       const b = books.find(x => x.id === activeBundleId); if (!b) return;
-      let p = 0; document.querySelectorAll('.m-chk:checked').forEach(c => p += b.items[Number(c.dataset.idx)].price || 0);
+      let p = 0; document.querySelectorAll('.m-chk:checked').forEach(c => p += (b.items[Number(c.dataset.idx)].price || 0));
       document.getElementById('modal-rent-total').textContent = fmtVND(SGK_RENT_PRICE);
       document.getElementById('modal-rent-deposit').textContent = fmtVND(SGK_RENT_DEPOSIT);
       document.getElementById('modal-buy-total').textContent = fmtVND(p);
@@ -1181,39 +1146,28 @@
     }
     function closeCheckoutModal() { document.getElementById('checkout-modal').classList.add('hidden'); }
 
-    function submitCheckout(e) {
+    async function submitCheckout(e) {
       e.preventDefault();
       const buyerName = document.getElementById('co-name').value.trim(), buyerPhone = document.getElementById('co-phone').value.trim();
       const address = [document.getElementById('co-address').value.trim(), document.getElementById('co-commune').value.trim(), document.getElementById('co-province').value.trim()].filter(Boolean).join(', ');
       const carrier = document.getElementById('co-carrier').value;
-      cart.forEach(c => {
+
+      for (const c of cart) {
         let rate = RATES.remote_sell;
         if (c.channel === 'mb') rate = c.mode === 'buy' ? RATES.mb_sell : (c.rentType === 'sgk' ? RATES.mb_rent_sgk : RATES.mb_rent_flex);
         const adminFee = Math.round(c.price * rate), sellerNet = c.price - adminFee;
         const orderObj = {
           id: (c.channel === 'mb' ? '#RB-' : '#SC-') + Math.floor(1000 + Math.random() * 9000),
           channel: c.channel, mode: c.mode, rentType: c.rentType || '', duration: c.duration || '', quarterKey: currentQuarterKey(),
-          status: 'Chờ duyệt & xuất HĐ', feeStatus: 'unpaid', depositReturned: false, invoiceId: '',
+          status: 'Chờ duyệt', feeStatus: 'unpaid', depositReturned: false, invoiceId: '',
           buyerName, buyerPhone, address, carrier, amount: c.price, deposit: c.deposit, adminFee, sellerNet,
+          title: c.title, seller: c.seller, sellerPhone: c.sellerPhone || '',
           items: [{ title: c.title, seller: c.seller, sellerPhone: c.sellerPhone || '', sellerAddress: c.sellerAddress || '', price: c.price }],
           dateTime: nowDateTime(), dueDate: c.mode === 'rent' ? calcDueDateByDuration(c.duration) : '', returnedDate: ''
         };
         orders.unshift(orderObj);
-
-        // Đồng bộ đơn hàng mới lên Google Sheets
-        syncToSheet('addOrder', {
-          id: orderObj.id,
-          channel: orderObj.channel,
-          mode: orderObj.mode,
-          title: c.title,
-          amount: orderObj.amount,
-          rate,
-          adminFee: orderObj.adminFee,
-          deposit: orderObj.deposit,
-          sellerNet: orderObj.sellerNet,
-          status: orderObj.status
-        });
-      });
+        await syncToSheet('addOrder', { ...orderObj, rate });
+      }
       cart = []; saveData(); updateCartUI(); e.target.reset(); closeCheckoutModal(); updateKPIs();
       showToast('Đã tạo đơn hàng & đồng bộ lên Google Sheets!');
       if (isAdmin) switchTab('admin');
@@ -1281,7 +1235,7 @@
       setTimeout(() => { sc.classList.add('hidden'); lastAICondition = Math.floor(85 + Math.random() * 12); res.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-300 mr-1.5"></i><strong>AI chấm điểm độ mới: ${lastAICondition}%</strong>`; res.classList.remove('hidden'); }, 700);
     }
 
-    function handleSellSubmit(e) {
+    async function handleSellSubmit(e) {
       e.preventDefault();
       const channel = document.querySelector('input[name="channel"]:checked').value, isMB = channel === 'mb';
       const offerMode = isMB ? document.getElementById('sell-offer-mode').value : 'buy', cat = document.getElementById('sell-category').value, grade = document.getElementById('sell-grade').value;
@@ -1289,30 +1243,28 @@
       const address = document.getElementById('sell-address').value.trim(), commune = document.getElementById('sell-commune').value.trim(), province = document.getElementById('sell-province').value.trim();
       const sellMode = document.querySelector('input[name="sellMode"]:checked').value;
 
-      let bookTitle = '';
+      let newBook = null;
       if (cat === 'SGK' && sellMode === 'bundle') {
         const checked = Array.from(document.querySelectorAll('.f-chk:checked')).map(c => Number(c.dataset.idx));
         if (!checked.length) return showToast('Chọn ít nhất 1 quyển.');
         const discount = Number(document.getElementById('bundle-discount').value);
         const items = checked.map(idx => { const s = SUBJECTS_15[idx]; return { name: s.name, cover: s.cover, price: Math.round(s.cover * (1 - discount/100)/1000)*1000, sold: false }; });
-        bookTitle = `${document.getElementById('sell-bundle-title').value.trim() || 'Bộ SGK Kết nối tri thức'} lớp ${grade} (${items.length}/15 quyển)`;
-        books.unshift({ id: 'b' + Date.now(), channel, offerMode, category: 'SGK', type: 'bundle', grade, title: bookTitle, subject: `Tổng hợp ${items.length} môn`, description, condition: lastAICondition, aiApproved: true, status: 'pending', depositStatus: isMB ? 'Chờ duyệt tại kho MB' : 'Chờ duyệt đăng 0đ', seller, phone, address, commune, province, images: [...uploadedImages], items, createdAt: nowDateTime() });
+        const bookTitle = `${document.getElementById('sell-bundle-title').value.trim() || 'Bộ SGK Kết nối tri thức'} lớp ${grade} (${items.length}/15 quyển)`;
+        newBook = { id: 'b' + Date.now(), channel, offerMode, category: 'SGK', type: 'bundle', grade, title: bookTitle, subject: `Tổng hợp ${items.length} môn`, description, condition: lastAICondition, aiApproved: true, status: 'pending', depositStatus: isMB ? 'Chờ duyệt tại kho MB' : 'Chờ duyệt đăng 0đ', seller, phone, address, commune, province, images: [...uploadedImages], items, createdAt: nowDateTime() };
       } else {
         const title = document.getElementById('sell-title').value.trim(), subject = document.getElementById('sell-subject').value.trim();
         if (!title || !subject) return showToast('Nhập Tên sách và Môn học.');
-        bookTitle = title;
         const orig = Number(document.getElementById('sell-original-price').value) || 0, price = Number(document.getElementById('sell-price').value) || 0;
-        books.unshift({ id: 'b' + Date.now(), channel, offerMode: (isMB && cat === 'SGK') ? 'buy' : offerMode, category: cat, type: 'single', grade, title, subject, description, originalPrice: orig, price, condition: lastAICondition, aiApproved: true, status: 'pending', depositStatus: isMB ? 'Chờ duyệt tại kho MB' : 'Chờ duyệt đăng 0đ', seller, phone, address, commune, province, images: [...uploadedImages], createdAt: nowDateTime() });
+        newBook = { id: 'b' + Date.now(), channel, offerMode: (isMB && cat === 'SGK') ? 'buy' : offerMode, category: cat, type: 'single', grade, title, subject, description, originalPrice: orig, price, condition: lastAICondition, aiApproved: true, status: 'pending', depositStatus: isMB ? 'Chờ duyệt tại kho MB' : 'Chờ duyệt đăng 0đ', seller, phone, address, commune, province, images: [...uploadedImages], createdAt: nowDateTime() };
       }
 
-      // Lưu ảnh sách người bán chụp lên Google Drive nếu có
-      if (uploadedImages.length > 0) {
-        syncToSheet('uploadBookImages', { title: bookTitle, images: uploadedImages });
-      }
+      books.unshift(newBook);
+      saveData();
+      await syncToSheet('addBook', newBook);
 
       userPoints += 20; document.getElementById('user-points').textContent = userPoints;
-      uploadedImages = []; renderUploadedImages(); saveData(); e.target.reset(); updateChannelFormUI(); updateSellFormUI(); initBundleChecklist();
-      showToast('Đã gửi duyệt (+20 Điểm Xanh).');
+      uploadedImages = []; renderUploadedImages(); e.target.reset(); updateChannelFormUI(); updateSellFormUI(); initBundleChecklist();
+      showToast('Đã gửi duyệt & lưu lên Google Sheets (+20 Điểm Xanh).');
       if (isAdmin) { switchTab('admin'); switchAdminSubTab('listings'); } else switchTab('market');
     }
 
@@ -1326,41 +1278,90 @@
       renderAdmin();
     }
 
-    function addCashflowEntry(e) {
+    async function addCashflowEntry(e) {
       e.preventDefault();
       const type = document.getElementById('cf-type').value, amount = Number(document.getElementById('cf-amount').value) || 0, note = document.getElementById('cf-note').value.trim();
       if (!amount || !note) return;
-      cashflow.unshift({ id: 'cf' + Date.now(), dateTime: nowDateTime(), type, amount, note });
-      saveData(); e.target.reset(); renderAdmin(); showToast('Đã ghi sổ.');
+      const cfObj = { id: 'cf' + Date.now(), dateTime: nowDateTime(), type, amount, note };
+      cashflow.unshift(cfObj);
+      saveData(); e.target.reset(); renderAdmin();
+      await syncToSheet('addCashflow', cfObj);
+      showToast('Đã ghi sổ & đồng bộ Google Sheets.');
     }
-    function deleteCashflowEntry(id) { cashflow = cashflow.filter(x => x.id !== id); saveData(); renderAdmin(); }
 
-    function approveOrderAndCreateInvoice(orderId) {
+    async function deleteCashflowEntry(id) {
+      cashflow = cashflow.filter(x => x.id !== id);
+      saveData(); renderAdmin();
+      await syncToSheet('deleteCashflow', { id });
+      showToast('Đã xóa phiếu khỏi sổ & Google Sheets.');
+    }
+
+    async function approveOrderAndCreateInvoice(orderId) {
       const o = orders.find(x => x.id === orderId); if (!o) return;
-      o.feeStatus = 'paid'; o.status = o.mode === 'rent' ? 'Đã duyệt • Xuất HĐ' : 'Hoàn tất • Xuất HĐ';
+      o.feeStatus = 'paid'; o.status = 'Đã duyệt';
       if (!o.invoiceId) {
         const invId = 'HD-' + new Date().getFullYear() + '-' + Math.floor(1000 + Math.random() * 9000);
         o.invoiceId = invId; const firstItem = o.items[0] || {};
         invoices.unshift({ invoiceId: invId, orderId: o.id, createdAt: nowDateTime(), channel: o.channel, mode: o.mode, durationLabel: o.mode === 'rent' ? durationLabel(o.duration) : 'Mua đứt', buyerName: o.buyerName, buyerPhone: o.buyerPhone, buyerAddress: o.address, sellerName: firstItem.seller || '', sellerPhone: firstItem.sellerPhone || '', sellerAddress: firstItem.sellerAddress || '', itemTitle: o.items.map(i => i.title).join(', '), amount: o.amount, deposit: o.deposit || 0, adminFee: o.adminFee || 0, sellerNet: o.sellerNet || (o.amount - (o.adminFee || 0)), dueDate: o.dueDate || '' });
       }
-      saveData(); renderAdmin(); showToast(`Đã duyệt ${orderId} & xuất Hóa Đơn ${o.invoiceId}!`); openInvoiceModal(o.invoiceId);
+      saveData(); renderAdmin();
+      await syncToSheet('approveOrder', { orderId: o.id, invoiceId: o.invoiceId });
+      showToast(`Đã duyệt ${orderId} & xuất Hóa Đơn ${o.invoiceId}!`);
+      openInvoiceModal(o.invoiceId);
     }
 
     function openInvoiceModal(invId) {
       const inv = invoices.find(x => x.invoiceId === invId); if (!inv) return;
       document.getElementById('invoice-print-area').innerHTML = `
         <div class="text-center border-b border-slate-200 pb-3"><div class="text-lg font-black text-emerald-700">CHỢ SÁCH HỌC ĐƯỜNG</div><div class="text-[11px] text-slate-500">Trạm Mường Bú, Sơn La</div><div class="text-base font-extrabold text-slate-900 mt-2">HÓA ĐƠN GIAO DỊCH (${inv.mode === 'rent' ? 'CHO THUÊ' : 'MUA BÁN'})</div><div class="text-xs text-slate-500">Số HĐ: <strong>${inv.invoiceId}</strong> • Mã đơn: ${inv.orderId} • ${inv.createdAt}</div></div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200"><div><div class="font-extrabold uppercase text-[11px] mb-1">Bên Mua / Thuê</div><div class="font-bold">${inv.buyerName}</div><div>SĐT: ${inv.buyerPhone}</div><div class="text-slate-600">${inv.buyerAddress}</div></div><div><div class="font-extrabold uppercase text-[11px] mb-1">Bên Bán / Chủ Sách</div><div class="font-bold">${inv.sellerName}</div><div>SĐT: ${inv.sellerPhone}</div><div class="text-slate-600">${inv.sellerAddress}</div></div></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200"><div><div class="font-extrabold uppercase text-[11px] mb-1">Bên Mua / Thuê</div><div class="font-bold">${inv.buyerName}</div><div>SĐT: ${inv.buyerPhone}</div><div class="text-slate-600">${inv.buyerAddress}</div></div><div><div class="font-extrabold uppercase text-[11px] mb-1">Bên Bán / Chủ Sách</div><div class="font-bold">${inv.sellerName}</div><div>SĐT: ${inv.sellerPhone}</div><div class="text-slate-600">${inv.sellerAddress || ''}</div></div></div>
         <table class="w-full border border-slate-200"><thead class="bg-slate-100 text-[11px] uppercase"><tr><th class="p-2.5 text-left">Nội dung sách</th><th class="p-2.5 text-left">Hình thức</th><th class="p-2.5 text-right">Thành tiền</th></tr></thead><tbody><tr class="border-t border-slate-200"><td class="p-2.5 font-semibold">${inv.itemTitle}</td><td class="p-2.5">${inv.durationLabel}</td><td class="p-2.5 text-right font-bold">${fmtVND(inv.amount)}</td></tr></tbody></table>
         <div class="space-y-1.5 bg-emerald-50/60 border border-emerald-200 p-3.5 rounded-xl"><div class="flex justify-between"><span>Tiền sách / Tiền thuê:</span><strong>${fmtVND(inv.amount)}</strong></div><div class="flex justify-between text-amber-800"><span>Tiền cọc giữ hộ:</span><strong>${fmtVND(inv.deposit)}</strong></div><div class="flex justify-between text-sm font-black border-t border-emerald-200 pt-1.5"><span>TỔNG KHÁCH THANH TOÁN:</span><span class="text-emerald-700">${fmtVND(inv.amount + inv.deposit)}</span></div><div class="flex justify-between text-[11px] text-slate-600 pt-1 border-t border-dashed border-emerald-200"><span>Hoa hồng Trạm: <strong>${fmtVND(inv.adminFee)}</strong></span><span>Thực nhận Chủ sách: <strong>${fmtVND(inv.sellerNet)}</strong></span></div></div>
       `;
       document.getElementById('invoice-modal').classList.remove('hidden');
     }
     function closeInvoiceModal() { document.getElementById('invoice-modal').classList.add('hidden'); }
-    function togglePayoutPaid(key) { if (paidPayoutKeys.includes(key)) paidPayoutKeys = paidPayoutKeys.filter(k => k !== key); else paidPayoutKeys.push(key); saveData(); renderAdmin(); showToast('Đã cập nhật trạng thái quyết toán Quý.'); }
-    function markDepositReturned(orderId) { const o = orders.find(x => x.id === orderId); if (!o) return; o.depositReturned = true; o.returnedDate = nowDateTime(); o.status = 'Đã trả sách & Hoàn cọc'; saveData(); renderAdmin(); showToast(`Đã hoàn cọc đơn ${orderId}.`); }
-    function approveDepositAndPublish(id) { const b = books.find(x => x.id === id); if (!b) return; b.depositStatus = b.channel === 'mb' ? 'Đã nhận tại kho MB' : 'Đã duyệt đăng 0đ'; b.status = 'available'; saveData(); renderAdmin(); updateKPIs(); showToast(`Đã duyệt "${b.title}".`); }
-    function toggleBookPublish(id) { const b = books.find(x => x.id === id); if (!b) return; b.status = b.status === 'available' ? 'pending' : 'available'; saveData(); renderAdmin(); updateKPIs(); }
+
+    async function togglePayoutPaid(key) {
+      const willPay = !paidPayoutKeys.includes(key);
+      if (willPay) paidPayoutKeys.push(key);
+      else paidPayoutKeys = paidPayoutKeys.filter(k => k !== key);
+      const [quarter, seller] = key.split('__');
+      saveData(); renderAdmin();
+      await syncToSheet('togglePayout', { quarter, seller, paid: willPay });
+      showToast('Đã cập nhật trạng thái quyết toán Quý lên Google Sheets.');
+    }
+
+    async function markDepositReturned(orderId) {
+      const o = orders.find(x => x.id === orderId); if (!o) return;
+      o.depositReturned = true; o.returnedDate = nowDateTime(); o.status = 'Đã trả sách & Hoàn cọc';
+      saveData(); renderAdmin();
+      await syncToSheet('returnDeposit', { orderId, returnedDate: o.returnedDate });
+      showToast(`Đã hoàn cọc đơn ${orderId} & cập nhật Google Sheets.`);
+    }
+
+    async function approveDepositAndPublish(id) {
+      const b = books.find(x => x.id === id); if (!b) return;
+      b.depositStatus = b.channel === 'mb' ? 'Đã nhận tại kho MB' : 'Đã duyệt đăng 0đ';
+      b.status = 'available';
+      saveData(); renderAdmin(); updateKPIs();
+      await syncToSheet('updateBookStatus', { id: b.id, status: b.status, depositStatus: b.depositStatus });
+      showToast(`Đã duyệt "${b.title}" & cập nhật Google Sheets.`);
+    }
+
+    async function toggleBookPublish(id) {
+      const b = books.find(x => x.id === id); if (!b) return;
+      b.status = b.status === 'available' ? 'pending' : 'available';
+      saveData(); renderAdmin(); updateKPIs();
+      await syncToSheet('updateBookStatus', { id: b.id, status: b.status, depositStatus: b.depositStatus });
+    }
+
+    async function deleteBook(id) {
+      books = books.filter(x => x.id !== id);
+      saveData(); renderAdmin(); updateKPIs();
+      await syncToSheet('deleteBook', { id });
+      showToast('Đã xóa sách khỏi web & Google Sheets.');
+    }
 
     function renderAdmin() {
       if (!isAdmin) return;
@@ -1421,7 +1422,7 @@
       document.getElementById('broker-fin-tbody').innerHTML = oList.length ? oList.map(o => {
         const isUnlocked = o.feeStatus === 'paid';
         const badge = o.feeStatus === 'paid' ? `<span class="bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded">Đã duyệt • ${o.invoiceId}</span>` : o.feeStatus === 'refunded' ? `<span class="bg-rose-100 text-rose-800 font-bold px-2 py-0.5 rounded">Đã hoàn phí 10%</span>` : `<span class="bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded">Chờ duyệt</span>`;
-        return `<tr class="hover:bg-slate-50 align-top"><td class="px-4 py-3"><div class="font-extrabold text-emerald-700">${o.id}</div><div class="text-[11px] text-slate-500">${o.dateTime || ''}</div></td><td class="px-4 py-3"><div class="font-bold">${o.buyerName} — ${isUnlocked ? o.buyerPhone : maskPhone(o.buyerPhone)}</div><div class="text-slate-500">${isUnlocked ? o.address : '🔒 Ẩn'}</div></td><td class="px-4 py-3">${o.items.map(i => `<div class="font-bold">${i.title}</div><div>${i.seller} (${i.sellerPhone || ''})</div>`).join('')}</td><td class="px-4 py-3"><div>Đơn: <strong>${fmtVND(o.amount)}</strong></div><div class="text-emerald-700 font-black">HH: ${fmtVND(o.adminFee)}</div>${o.deposit ? `<div class="text-amber-700 font-bold">${depositTypeLabel(o)}: ${fmtVND(o.deposit)}</div>` : ''}</td><td class="px-4 py-3">${badge}</td><td class="px-4 py-3 text-right space-y-1 whitespace-nowrap">${o.feeStatus === 'unpaid' ? `<div><button onclick="approveOrderAndCreateInvoice('${o.id}')" class="bg-emerald-600 text-white font-bold px-2.5 py-1.5 rounded-lg">Duyệt & Xuất HĐ</button></div>` : ''}${o.invoiceId ? `<div><button onclick="openInvoiceModal('${o.invoiceId}')" class="bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold px-2.5 py-1 rounded-lg">Xem HĐ</button></div>` : ''}</td></tr>`;
+        return `<tr class="hover:bg-slate-50 align-top"><td class="px-4 py-3"><div class="font-extrabold text-emerald-700">${o.id}</div><div class="text-[11px] text-slate-500">${o.dateTime || ''}</div></td><td class="px-4 py-3"><div class="font-bold">${o.buyerName} — ${isUnlocked ? o.buyerPhone : maskPhone(o.buyerPhone)}</div><div class="text-slate-500">${isUnlocked ? o.address : '🔒 Ẩn'}</div></td><td class="px-4 py-3">${o.items.map(i => `<div class="font-bold">${i.title}</div><div>${i.seller} (${i.sellerPhone || ''})</div>`).join('')}</td><td class="px-4 py-3"><div>Đơn: <strong>${fmtVND(o.amount)}</strong></div><div class="text-emerald-700 font-black">HH: ${fmtVND(o.adminFee)}</div>${o.deposit ? `<div class="text-amber-700 font-bold">${depositTypeLabel(o)}: ${fmtVND(o.deposit)}</div>` : ''}</td><td class="px-4 py-3">${badge}</td><td class="px-4 py-3 text-right space-y-1 whitespace-nowrap">${o.feeStatus === 'unpaid' ? `<div><button onclick="approveOrderAndCreateInvoice('${o.id}')" class="bg-emerald-600 text-white font-bold px-2.5 py-1.5 rounded-lg">Duyệt & Xuất HĐ</button></div>` : ''}${o.invoiceId ? `<div><button onclick="openInvoiceModal('${o.invoiceId}')" class="bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold px-2.5 py-1.5 rounded-lg">Xem HĐ</button></div>` : ''}</td></tr>`;
       }).join('') : `<tr><td colspan="6" class="text-center py-6 text-slate-400">Trống.</td></tr>`;
 
       const invList = invoices.filter(i => !q || i.invoiceId.toLowerCase().includes(q) || i.buyerName.toLowerCase().includes(q) || i.sellerName.toLowerCase().includes(q));
@@ -1462,8 +1463,8 @@
       const filteredBooks = books.filter(b => !q || b.title.toLowerCase().includes(q) || b.seller.toLowerCase().includes(q));
       const sellBooks = filteredBooks.filter(b => b.offerMode !== 'rent'), rentBooks = filteredBooks.filter(b => b.channel === 'mb' && b.offerMode !== 'buy');
       document.getElementById('cnt-stock-sell').textContent = `${sellBooks.length} tin`; document.getElementById('cnt-stock-rent').textContent = `${rentBooks.length} tin`;
-      document.getElementById('admin-sell-tbody').innerHTML = sellBooks.length ? sellBooks.map(b => { const price = getBookSellPrice(b), rate = b.channel === 'mb' ? RATES.mb_sell : RATES.remote_sell, isLive = b.status === 'available'; return `<tr><td class="px-4 py-3 font-bold">${b.title}</td><td class="px-4 py-3">${b.seller} — ${b.phone}</td><td class="px-4 py-3">${fmtVND(price)} (HH ${rate*100}%)</td><td class="px-4 py-3">${!isLive ? `<button onclick="approveDepositAndPublish('${b.id}')" class="bg-emerald-600 text-white font-bold px-2.5 py-1 rounded-lg">Duyệt</button>` : 'Đang hiện'}</td><td class="px-4 py-3 text-right"><button onclick="toggleBookPublish('${b.id}')" class="font-bold text-amber-700 mr-2">${isLive ? 'Ẩn' : 'Hiện'}</button><button onclick="books=books.filter(x=>x.id!=='${b.id}');saveData();renderAdmin();updateKPIs();" class="text-red-600 font-bold">Xóa</button></td></tr>`; }).join('') : `<tr><td colspan="5" class="text-center py-5 text-slate-400">Trống.</td></tr>`;
-      document.getElementById('admin-rent-tbody').innerHTML = rentBooks.length ? rentBooks.map(b => { const isLive = b.status === 'available', fp = getFlexRentPricing(b.originalPrice); return `<tr><td class="px-4 py-3 font-bold">${b.title}</td><td class="px-4 py-3">${b.seller} — ${b.phone}</td><td class="px-4 py-3">${b.category === 'SGK' ? '80k/năm (Cọc 100k)' : `${fmtVND(fp.week)}/tuần • ${fmtVND(fp.month)}/tháng`}</td><td class="px-4 py-3">${!isLive ? `<button onclick="approveDepositAndPublish('${b.id}')" class="bg-emerald-600 text-white font-bold px-2.5 py-1 rounded-lg">Duyệt</button>` : 'Đang hiện'}</td><td class="px-4 py-3 text-right"><button onclick="toggleBookPublish('${b.id}')" class="font-bold text-amber-700 mr-2">${isLive ? 'Ẩn' : 'Hiện'}</button><button onclick="books=books.filter(x=>x.id!=='${b.id}');saveData();renderAdmin();updateKPIs();" class="text-red-600 font-bold">Xóa</button></td></tr>`; }).join('') : `<tr><td colspan="5" class="text-center py-5 text-slate-400">Trống.</td></tr>`;
+      document.getElementById('admin-sell-tbody').innerHTML = sellBooks.length ? sellBooks.map(b => { const price = getBookSellPrice(b), rate = b.channel === 'mb' ? RATES.mb_sell : RATES.remote_sell, isLive = b.status === 'available'; return `<tr><td class="px-4 py-3 font-bold">${b.title}</td><td class="px-4 py-3">${b.seller} — ${b.phone}</td><td class="px-4 py-3">${fmtVND(price)} (HH ${rate*100}%)</td><td class="px-4 py-3">${!isLive ? `<button onclick="approveDepositAndPublish('${b.id}')" class="bg-emerald-600 text-white font-bold px-2.5 py-1 rounded-lg">Duyệt</button>` : 'Đang hiện'}</td><td class="px-4 py-3 text-right"><button onclick="toggleBookPublish('${b.id}')" class="font-bold text-amber-700 mr-2">${isLive ? 'Ẩn' : 'Hiện'}</button><button onclick="deleteBook('${b.id}')" class="text-red-600 font-bold">Xóa</button></td></tr>`; }).join('') : `<tr><td colspan="5" class="text-center py-5 text-slate-400">Trống.</td></tr>`;
+      document.getElementById('admin-rent-tbody').innerHTML = rentBooks.length ? rentBooks.map(b => { const isLive = b.status === 'available', fp = getFlexRentPricing(b.originalPrice); return `<tr><td class="px-4 py-3 font-bold">${b.title}</td><td class="px-4 py-3">${b.seller} — ${b.phone}</td><td class="px-4 py-3">${b.category === 'SGK' ? '80k/năm (Cọc 100k)' : `${fmtVND(fp.week)}/tuần • ${fmtVND(fp.month)}/tháng`}</td><td class="px-4 py-3">${!isLive ? `<button onclick="approveDepositAndPublish('${b.id}')" class="bg-emerald-600 text-white font-bold px-2.5 py-1 rounded-lg">Duyệt</button>` : 'Đang hiện'}</td><td class="px-4 py-3 text-right"><button onclick="toggleBookPublish('${b.id}')" class="font-bold text-amber-700 mr-2">${isLive ? 'Ẩn' : 'Hiện'}</button><button onclick="deleteBook('${b.id}')" class="text-red-600 font-bold">Xóa</button></td></tr>`; }).join('') : `<tr><td colspan="5" class="text-center py-5 text-slate-400">Trống.</td></tr>`;
 
       document.getElementById('rf-admin-count').textContent = `${refundRequests.length} yêu cầu`;
       document.getElementById('refunds-admin-tbody').innerHTML = refundRequests.length ? refundRequests.map(r => `
@@ -1486,7 +1487,15 @@
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `tai_chinh_cho_sach_${new Date().toISOString().slice(0,10)}.csv`; a.click();
     }
 
-    initBundleChecklist(); updateChannelFormUI(); updateSellFormUI(); setChannelFilter('all'); updateCartUI(); updateRoleUI(); switchTab('market');
+    // Khởi tạo giao diện & tự động tải dữ liệu từ Google Sheets
+    initBundleChecklist();
+    updateChannelFormUI();
+    updateSellFormUI();
+    setChannelFilter('all');
+    updateCartUI();
+    updateRoleUI();
+    switchTab('market');
+    loadFromSheet(false);
   </script>
 </body>
 </html>

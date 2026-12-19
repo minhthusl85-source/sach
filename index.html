@@ -30,37 +30,37 @@
 
   <!-- Header -->
   <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-40 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchTab('market')">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-500 text-white flex items-center justify-center shadow">
-          <i class="fa-solid fa-recycle text-lg"></i>
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 cursor-pointer shrink-0" onclick="switchTab('market')">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-500 text-white flex items-center justify-center shadow">
+          <i class="fa-solid fa-recycle text-sm sm:text-base"></i>
         </div>
-        <h1 class="font-black text-base sm:text-lg text-slate-900 leading-tight">CHỢ SÁCH HỌC ĐƯỜNG</h1>
+        <h1 class="font-black text-sm sm:text-base text-slate-900 leading-tight tracking-tight whitespace-nowrap">CHỢ SÁCH HỌC ĐƯỜNG</h1>
       </div>
 
       <nav class="hidden md:flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
-        <button id="nav-market" onclick="switchTab('market')" class="px-3.5 py-2 rounded-lg text-sm font-semibold transition">Tìm Sách</button>
-        <button id="nav-sell" onclick="switchTab('sell')" class="px-3.5 py-2 rounded-lg text-sm font-semibold transition">Đăng Bán / Ký Gửi</button>
-        <button id="nav-refund" onclick="switchTab('refund')" class="px-3.5 py-2 rounded-lg text-sm font-semibold transition">Hoàn Phí 10% (Bom)</button>
-        <button id="nav-admin" onclick="switchTab('admin')" class="hidden px-3.5 py-2 rounded-lg text-sm font-semibold transition">Quản Trị & Tài Chính</button>
+        <button id="nav-market" onclick="switchTab('market')" class="px-3 py-1.5 rounded-lg text-xs lg:text-sm font-semibold transition whitespace-nowrap">Tìm Sách</button>
+        <button id="nav-sell" onclick="switchTab('sell')" class="px-3 py-1.5 rounded-lg text-xs lg:text-sm font-semibold transition whitespace-nowrap">Đăng Bán / Ký Gửi</button>
+        <button id="nav-refund" onclick="switchTab('refund')" class="px-3 py-1.5 rounded-lg text-xs lg:text-sm font-semibold transition whitespace-nowrap">Hoàn Phí 10%</button>
+        <button id="nav-admin" onclick="switchTab('admin')" class="hidden px-3 py-1.5 rounded-lg text-xs lg:text-sm font-semibold transition whitespace-nowrap">Quản Trị</button>
       </nav>
 
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-1.5 shrink-0">
         <button id="btn-sync-sheet" onclick="loadFromSheet(true)" title="Tải lại dữ liệu từ Google Sheets"
-          class="bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
+          class="bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 transition">
           <i id="sync-icon" class="fa-solid fa-arrows-rotate"></i>
-          <span class="hidden sm:inline">Đồng bộ</span>
+          <span class="hidden lg:inline">Đồng bộ</span>
         </button>
-        <span class="hidden lg:inline-flex items-center gap-1.5 bg-amber-50 border border-amber-200 text-amber-800 px-3 py-1.5 rounded-xl text-xs font-bold">
-          <i class="fa-solid fa-coins text-amber-500"></i> <span id="user-points">120</span> Điểm Xanh
+        <span class="hidden xl:inline-flex items-center gap-1 bg-amber-50 border border-amber-200 text-amber-800 px-2.5 py-1.5 rounded-xl text-xs font-bold">
+          <i class="fa-solid fa-coins text-amber-500"></i> <span id="user-points">120</span> Điểm
         </span>
-        <button onclick="toggleCart(true)" class="relative bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 px-3.5 py-2 rounded-xl font-bold text-sm flex items-center gap-2">
+        <button onclick="toggleCart(true)" class="relative bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 px-2.5 sm:px-3 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5">
           <i class="fa-solid fa-cart-shopping"></i>
-          <span class="hidden sm:inline">Giỏ hàng</span>
-          <span id="cart-badge" class="bg-emerald-600 text-white text-xs font-bold px-1.5 py-0.5 rounded-full">0</span>
+          <span class="hidden sm:inline">Giỏ</span>
+          <span id="cart-badge" class="bg-emerald-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">0</span>
         </button>
         <button id="btn-admin-auth" onclick="handleAdminAuthClick()" title="Đăng nhập Admin"
-          class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
+          class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 transition">
           <i class="fa-solid fa-lock"></i>
           <span class="hidden sm:inline">Admin</span>
         </button>
@@ -68,38 +68,38 @@
     </div>
 
     <div class="flex md:hidden border-t border-slate-100 bg-white px-2 py-1.5 justify-around">
-      <button id="mnav-market" onclick="switchTab('market')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold">Tìm Sách</button>
-      <button id="mnav-sell" onclick="switchTab('sell')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold">Đăng/Ký gửi</button>
-      <button id="mnav-refund" onclick="switchTab('refund')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold">Hoàn phí</button>
-      <button id="mnav-admin" onclick="switchTab('admin')" class="hidden px-2.5 py-1.5 rounded-lg text-xs font-semibold">Quản trị</button>
+      <button id="mnav-market" onclick="switchTab('market')" class="px-2.5 py-1 rounded-lg text-xs font-semibold">Tìm Sách</button>
+      <button id="mnav-sell" onclick="switchTab('sell')" class="px-2.5 py-1 rounded-lg text-xs font-semibold">Đăng/Ký gửi</button>
+      <button id="mnav-refund" onclick="switchTab('refund')" class="px-2.5 py-1 rounded-lg text-xs font-semibold">Hoàn phí</button>
+      <button id="mnav-admin" onclick="switchTab('admin')" class="hidden px-2.5 py-1 rounded-lg text-xs font-semibold">Quản trị</button>
     </div>
   </header>
 
   <!-- Hero Banner -->
   <section class="hero-grad text-white">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-7 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5">
-      <div class="max-w-2xl">
-        <p class="text-emerald-50 text-xl sm:text-3xl font-black leading-tight">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
+      <div class="min-w-0">
+        <p class="text-emerald-50 text-base sm:text-xl font-extrabold leading-snug tracking-tight">
           "Chia sẻ tri thức - tiết kiệm chi phí"
         </p>
-        <p id="sync-status-text" class="text-xs text-emerald-100/90 mt-1.5">Đang kết nối Google Sheets...</p>
+        <p id="sync-status-text" class="text-[11px] text-emerald-100/90 mt-0.5 truncate">Đang kết nối Google Sheets...</p>
       </div>
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full lg:w-auto">
-        <div class="glass rounded-2xl p-3 text-center min-w-[96px]">
-          <div id="kpi-total-books" class="text-2xl font-black">0</div>
-          <div class="text-[11px] text-emerald-100 mt-0.5">Đăng kí bán</div>
+      <div class="grid grid-cols-4 gap-2 w-full md:w-auto shrink-0">
+        <div class="glass rounded-xl px-2 py-2 text-center min-w-[68px] sm:min-w-[82px]">
+          <div id="kpi-total-books" class="text-base sm:text-lg font-black leading-none">0</div>
+          <div class="text-[10px] text-emerald-100 mt-1 leading-tight">Đăng kí bán</div>
         </div>
-        <div class="glass rounded-2xl p-3 text-center min-w-[96px]">
-          <div id="kpi-mb-books" class="text-2xl font-black">0</div>
-          <div class="text-[11px] text-emerald-100 mt-0.5">Tại Trạm MB</div>
+        <div class="glass rounded-xl px-2 py-2 text-center min-w-[68px] sm:min-w-[82px]">
+          <div id="kpi-mb-books" class="text-base sm:text-lg font-black leading-none">0</div>
+          <div class="text-[10px] text-emerald-100 mt-1 leading-tight">Tại Trạm MB</div>
         </div>
-        <div class="glass rounded-2xl p-3 text-center min-w-[96px]">
-          <div id="kpi-remote-books" class="text-2xl font-black">0</div>
-          <div class="text-[11px] text-emerald-100 mt-0.5">Bán từ xa</div>
+        <div class="glass rounded-xl px-2 py-2 text-center min-w-[68px] sm:min-w-[82px]">
+          <div id="kpi-remote-books" class="text-base sm:text-lg font-black leading-none">0</div>
+          <div class="text-[10px] text-emerald-100 mt-1 leading-tight">Bán từ xa</div>
         </div>
-        <div class="glass rounded-2xl p-3 text-center min-w-[96px]">
-          <div id="kpi-orders" class="text-2xl font-black">0</div>
-          <div class="text-[11px] text-emerald-100 mt-0.5">Giao dịch</div>
+        <div class="glass rounded-xl px-2 py-2 text-center min-w-[68px] sm:min-w-[82px]">
+          <div id="kpi-orders" class="text-base sm:text-lg font-black leading-none">0</div>
+          <div class="text-[10px] text-emerald-100 mt-1 leading-tight">Giao dịch</div>
         </div>
       </div>
     </div>
@@ -126,21 +126,36 @@
       <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
         <div class="lg:col-span-2 relative">
           <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
-          <input id="search-input" type="text" oninput="renderMarket()" placeholder="Tìm tên sách, môn, người bán, tỉnh..."
+          <input id="search-input" type="text" oninput="renderMarket()" placeholder="Tìm tên sách, môn, chuyên đề, người bán, tỉnh..."
             class="w-full pl-10 pr-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
         <select id="filter-category" onchange="renderMarket()" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:ring-2 focus:ring-emerald-500">
           <option value="all">Tất cả loại sách</option>
-          <option value="SGK">Sách giáo khoa</option>
+          <option value="SGK">SGK & Chuyên đề (KNTT)</option>
           <option value="ThamKhaoTruyen">Tham khảo, Truyện & Tài liệu</option>
           <option value="QuaTang">Quà tặng cuộc sống</option>
           <option value="Khac">Khác</option>
         </select>
         <select id="filter-grade" onchange="renderMarket()" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:ring-2 focus:ring-emerald-500">
-          <option value="all">Tất cả khối lớp</option>
-          <option value="10">Lớp 10</option>
-          <option value="11">Lớp 11</option>
-          <option value="12">Lớp 12</option>
+          <option value="all">Tất cả khối lớp (1–12)</option>
+          <optgroup label="Tiểu học (Cấp 1)">
+            <option value="1">Lớp 1</option>
+            <option value="2">Lớp 2</option>
+            <option value="3">Lớp 3</option>
+            <option value="4">Lớp 4</option>
+            <option value="5">Lớp 5</option>
+          </optgroup>
+          <optgroup label="THCS (Cấp 2)">
+            <option value="6">Lớp 6</option>
+            <option value="7">Lớp 7</option>
+            <option value="8">Lớp 8</option>
+            <option value="9">Lớp 9</option>
+          </optgroup>
+          <optgroup label="THPT (Cấp 3)">
+            <option value="10">Lớp 10</option>
+            <option value="11">Lớp 11</option>
+            <option value="12">Lớp 12</option>
+          </optgroup>
           <option value="Chung">Dùng chung</option>
         </select>
         <select id="filter-type" onchange="renderMarket()" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:ring-2 focus:ring-emerald-500">
@@ -153,21 +168,21 @@
       <div id="market-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
       <div id="empty-books" class="hidden text-center py-16 bg-white rounded-2xl border border-dashed border-slate-300">
         <i class="fa-solid fa-box-open text-4xl text-slate-300 mb-3"></i>
-        <p class="text-slate-600 font-semibold">Không tìm thấy sách.</p>
-        <button onclick="resetFilters()" class="mt-3 text-sm font-semibold text-emerald-600 hover:underline">Đặt lại</button>
+        <p class="text-slate-600 font-semibold">Không tìm thấy sách phù hợp.</p>
+        <button onclick="resetFilters()" class="mt-3 text-sm font-semibold text-emerald-600 hover:underline">Đặt lại bộ lọc</button>
       </div>
     </section>
 
     <!-- TAB 2: ĐĂNG BÁN / KÝ GỬI -->
     <section id="tab-sell" class="hidden">
       <div class="max-w-3xl mx-auto bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-5">
-        <h2 class="text-xl font-extrabold text-slate-900 border-b border-slate-100 pb-3">Đăng Bán / Ký Gửi</h2>
+        <h2 class="text-xl font-extrabold text-slate-900 border-b border-slate-100 pb-3">Đăng Bán / Ký Gửi Cho Thuê</h2>
 
         <form id="sell-form" onsubmit="handleSellSubmit(event)" class="space-y-5">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <label id="card-ch-mb" class="cursor-pointer border-2 border-emerald-500 bg-emerald-50/60 rounded-2xl p-4 flex items-center gap-3 transition">
               <input type="radio" name="channel" value="mb" checked onchange="updateChannelFormUI()" class="accent-emerald-600" />
-              <div class="font-extrabold text-sm text-slate-900">Trạm MB, Sơn La</div>
+              <div class="font-extrabold text-sm text-slate-900">Trạm MB, Sơn La (Thuê & Bán)</div>
             </label>
             <label id="card-ch-remote" class="cursor-pointer border-2 border-slate-200 bg-white rounded-2xl p-4 flex items-center gap-3 transition">
               <input type="radio" name="channel" value="remote" onchange="updateChannelFormUI()" class="accent-emerald-600" />
@@ -179,18 +194,33 @@
             <div>
               <label class="block text-sm font-semibold mb-1.5">Loại sách *</label>
               <select id="sell-category" onchange="updateSellFormUI()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:ring-2 focus:ring-emerald-500">
-                <option value="SGK">Sách giáo khoa</option>
+                <option value="SGK">SGK & Chuyên đề (Kết nối tri thức)</option>
                 <option value="ThamKhaoTruyen">Tham khảo, Truyện & Tài liệu</option>
                 <option value="QuaTang">Quà tặng cuộc sống</option>
                 <option value="Khac">Khác</option>
               </select>
             </div>
             <div>
-              <label class="block text-sm font-semibold mb-1.5">Khối lớp *</label>
-              <select id="sell-grade" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:ring-2 focus:ring-emerald-500">
-                <option value="10">Lớp 10</option>
-                <option value="11">Lớp 11</option>
-                <option value="12">Lớp 12</option>
+              <label class="block text-sm font-semibold mb-1.5">Khối lớp (Tiểu học – THPT) *</label>
+              <select id="sell-grade" onchange="onSellGradeChange()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none focus:ring-2 focus:ring-emerald-500">
+                <optgroup label="Tiểu học (Cấp 1)">
+                  <option value="1">Lớp 1</option>
+                  <option value="2">Lớp 2</option>
+                  <option value="3">Lớp 3</option>
+                  <option value="4">Lớp 4</option>
+                  <option value="5">Lớp 5</option>
+                </optgroup>
+                <optgroup label="THCS (Cấp 2)">
+                  <option value="6">Lớp 6</option>
+                  <option value="7">Lớp 7</option>
+                  <option value="8">Lớp 8</option>
+                  <option value="9">Lớp 9</option>
+                </optgroup>
+                <optgroup label="THPT (Cấp 3)">
+                  <option value="10" selected>Lớp 10</option>
+                  <option value="11">Lớp 11</option>
+                  <option value="12">Lớp 12</option>
+                </optgroup>
                 <option value="Chung">Dùng chung</option>
               </select>
             </div>
@@ -210,7 +240,7 @@
             <div class="flex flex-wrap gap-3">
               <label class="flex items-center gap-2 bg-white border border-slate-200 px-3.5 py-2 rounded-xl cursor-pointer text-sm font-medium">
                 <input type="radio" name="sellMode" value="bundle" checked onchange="updateSellFormUI()" class="accent-emerald-600" />
-                Theo bộ
+                Theo bộ (Tích chọn tên sách)
               </label>
               <label class="flex items-center gap-2 bg-white border border-slate-200 px-3.5 py-2 rounded-xl cursor-pointer text-sm font-medium">
                 <input type="radio" name="sellMode" value="single" onchange="updateSellFormUI()" class="accent-emerald-600" />
@@ -223,11 +253,12 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label class="block text-sm font-semibold mb-1">Tên sách *</label>
-                <input id="sell-title" type="text" placeholder="VD: Bồi dưỡng HSG Toán 12" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-emerald-500" />
+                <input id="sell-title" list="subject-suggestions" type="text" placeholder="Chọn hoặc nhập tên sách..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-emerald-500" />
               </div>
               <div>
-                <label class="block text-sm font-semibold mb-1">Môn học / Chủ đề *</label>
-                <input id="sell-subject" type="text" placeholder="Môn / Chủ đề" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-emerald-500" />
+                <label class="block text-sm font-semibold mb-1">Môn học / Chuyên đề *</label>
+                <input id="sell-subject" list="subject-suggestions" type="text" placeholder="Chọn hoặc nhập môn / chuyên đề" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-emerald-500" />
+                <datalist id="subject-suggestions"></datalist>
               </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -246,17 +277,18 @@
           <div id="bundle-fields" class="space-y-3">
             <div>
               <label class="block text-sm font-semibold mb-1">Tên bộ sách</label>
-              <input id="sell-bundle-title" type="text" value="Bộ SGK Kết nối tri thức" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-emerald-500" />
+              <input id="sell-bundle-title" type="text" value="Bộ SGK Kết nối tri thức với cuộc sống" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-emerald-500" />
             </div>
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-sm font-semibold">Đã chọn (<span id="selected-bundle-count" class="text-emerald-600 font-bold">10</span>/15)</span>
-              <div class="flex gap-2">
-                <button type="button" onclick="selectPresetBundle(15)" class="text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-lg">15/15</button>
-                <button type="button" onclick="selectPresetBundle(10)" class="text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-1 rounded-lg">10/15</button>
-                <button type="button" onclick="selectPresetBundle(0)" class="text-xs font-semibold text-slate-500 px-2 py-1 hover:underline">Bỏ chọn</button>
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div class="text-xs sm:text-sm font-bold text-slate-800">
+                Chọn sách Lớp <span id="lbl-grade-num">10</span> — Kết nối tri thức (<span id="selected-bundle-count" class="text-emerald-600">0</span>/<span id="total-bundle-count">0</span> quyển)
+              </div>
+              <div class="flex gap-1.5">
+                <button type="button" onclick="selectAllBundle(true)" class="text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-lg hover:bg-emerald-100">Chọn tất cả</button>
+                <button type="button" onclick="selectAllBundle(false)" class="text-[11px] font-semibold text-slate-500 px-2 py-1 hover:underline">Bỏ chọn</button>
               </div>
             </div>
-            <div id="bundle-checklist" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+            <div id="bundle-checklist" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-[340px] overflow-y-auto pr-1"></div>
             <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5 space-y-2">
               <div class="flex justify-between text-xs font-semibold">
                 <span>Mức giảm giá bán cũ (Mặc định 50%)</span>
@@ -725,7 +757,7 @@
   <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-sm font-medium px-5 py-3 rounded-xl shadow-lg z-[90]"></div>
 
   <script>
-    // ====== KẾT NỐI ĐỒNG BỘ 2 CHIỀU GOOGLE SHEETS & GOOGLE DRIVE ======
+    // ====== ĐỒNG BỘ 2 CHIỀU GOOGLE SHEETS & GOOGLE DRIVE ======
     const API_URL = 'https://script.google.com/macros/s/AKfycbw_xh3sVlZZo35L7YP3qQQgb_h1f9qsJ8oJPuwDLYSiX4w6uqfXlMua1pd23t4khd0/exec';
 
     async function syncToSheet(action, payload) {
@@ -737,9 +769,7 @@
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action, ...payload })
         });
-      } catch (err) {
-        console.error('Lỗi ghi Google Sheets:', err);
-      }
+      } catch (err) { console.error('Lỗi ghi Google Sheets:', err); }
     }
 
     async function loadFromSheet(showNotice = false) {
@@ -759,10 +789,7 @@
           cashflow = Array.isArray(data.cashflow) ? data.cashflow : [];
           refundRequests = Array.isArray(data.refundRequests) ? data.refundRequests : [];
           paidPayoutKeys = Array.isArray(data.paidPayoutKeys) ? data.paidPayoutKeys : [];
-
-          saveData();
-          renderMarket();
-          if (isAdmin) renderAdmin();
+          saveData(); renderMarket(); if (isAdmin) renderAdmin();
           if (statusEl) statusEl.textContent = `Đã đồng bộ Google Sheets lúc ${data.syncedAt || nowDateTime()}`;
           if (showNotice) showToast('Đã đồng bộ dữ liệu mới nhất từ Google Sheets!');
         } else {
@@ -771,21 +798,129 @@
         }
       } catch (err) {
         console.error('Lỗi đọc Google Sheets:', err);
-        if (statusEl) statusEl.textContent = 'Đang dùng dữ liệu bộ nhớ tạm (chưa kết nối được Sheets)';
-        if (showNotice) showToast('Không thể kết nối Google Sheets. Kiểm tra lại link triển khai Apps Script.');
+        if (statusEl) statusEl.textContent = 'Đang dùng bộ nhớ tạm (chưa kết nối được Sheets)';
+        if (showNotice) showToast('Không thể kết nối Google Sheets.');
       } finally {
         if (icon) icon.classList.remove('fa-spin');
       }
     }
 
+    // ====== DANH SÁCH TÊN SÁCH BỘ KẾT NỐI TRI THỨC (LỚP 1 ĐẾN LỚP 12) ======
+    function buildGradeBooks(grade) {
+      const g = Number(grade);
+      if (g === 1 || g === 2) {
+        return [
+          { name: `Tiếng Việt ${g} - Tập 1`, cover: 22000 },
+          { name: `Tiếng Việt ${g} - Tập 2`, cover: 20000 },
+          { name: `Toán ${g} - Tập 1`, cover: 18000 },
+          { name: `Toán ${g} - Tập 2`, cover: 18000 },
+          { name: `Tiếng Anh ${g}`, cover: 36000 },
+          { name: `Đạo đức ${g}`, cover: 15000 },
+          { name: `Tự nhiên và Xã hội ${g}`, cover: 22000 },
+          { name: `Âm nhạc ${g}`, cover: 14000 },
+          { name: `Mĩ thuật ${g}`, cover: 14000 },
+          { name: `Giáo dục thể chất ${g}`, cover: 14000 },
+          { name: `Hoạt động trải nghiệm ${g}`, cover: 16000 }
+        ];
+      }
+      if (g === 3) {
+        return [
+          { name: 'Tiếng Việt 3 - Tập 1', cover: 22000 },
+          { name: 'Tiếng Việt 3 - Tập 2', cover: 21000 },
+          { name: 'Toán 3 - Tập 1', cover: 19000 },
+          { name: 'Toán 3 - Tập 2', cover: 19000 },
+          { name: 'Tiếng Anh 3 - Tập 1', cover: 24000 },
+          { name: 'Tiếng Anh 3 - Tập 2', cover: 24000 },
+          { name: 'Tự nhiên và Xã hội 3', cover: 22000 },
+          { name: 'Đạo đức 3', cover: 15000 },
+          { name: 'Tin học 3', cover: 18000 },
+          { name: 'Công nghệ 3', cover: 16000 },
+          { name: 'Âm nhạc 3', cover: 14000 },
+          { name: 'Mĩ thuật 3', cover: 14000 },
+          { name: 'Giáo dục thể chất 3', cover: 14000 },
+          { name: 'Hoạt động trải nghiệm 3', cover: 16000 }
+        ];
+      }
+      if (g === 4 || g === 5) {
+        return [
+          { name: `Tiếng Việt ${g} - Tập 1`, cover: 23000 },
+          { name: `Tiếng Việt ${g} - Tập 2`, cover: 22000 },
+          { name: `Toán ${g} - Tập 1`, cover: 20000 },
+          { name: `Toán ${g} - Tập 2`, cover: 20000 },
+          { name: `Tiếng Anh ${g} - Tập 1`, cover: 26000 },
+          { name: `Tiếng Anh ${g} - Tập 2`, cover: 26000 },
+          { name: `Khoa học ${g}`, cover: 22000 },
+          { name: `Lịch sử và Địa lí ${g}`, cover: 24000 },
+          { name: `Đạo đức ${g}`, cover: 15000 },
+          { name: `Tin học ${g}`, cover: 18000 },
+          { name: `Công nghệ ${g}`, cover: 16000 },
+          { name: `Âm nhạc ${g}`, cover: 14000 },
+          { name: `Mĩ thuật ${g}`, cover: 14000 },
+          { name: `Giáo dục thể chất ${g}`, cover: 14000 },
+          { name: `Hoạt động trải nghiệm ${g}`, cover: 16000 }
+        ];
+      }
+      if (g >= 6 && g <= 9) {
+        return [
+          { name: `Ngữ văn ${g} - Tập 1`, cover: 24000 },
+          { name: `Ngữ văn ${g} - Tập 2`, cover: 24000 },
+          { name: `Toán ${g} - Tập 1`, cover: 22000 },
+          { name: `Toán ${g} - Tập 2`, cover: 22000 },
+          { name: `Tiếng Anh ${g}`, cover: 46000 },
+          { name: `Khoa học tự nhiên ${g}`, cover: 38000 },
+          { name: `Lịch sử và Địa lí ${g}`, cover: 36000 },
+          { name: `Giáo dục công dân ${g}`, cover: 16000 },
+          { name: `Tin học ${g}`, cover: 20000 },
+          { name: `Công nghệ ${g}`, cover: 18000 },
+          { name: `Âm nhạc ${g}`, cover: 15000 },
+          { name: `Mĩ thuật ${g}`, cover: 15000 },
+          { name: `Giáo dục thể chất ${g}`, cover: 15000 },
+          { name: `Hoạt động TN, hướng nghiệp ${g}`, cover: 18000 }
+        ];
+      }
+      const gl = (g >= 10 && g <= 12) ? g : '10';
+      return [
+        { name: `Toán ${gl} - Tập 1`, cover: 20000 },
+        { name: `Toán ${gl} - Tập 2`, cover: 20000 },
+        { name: `Ngữ văn ${gl} - Tập 1`, cover: 22000 },
+        { name: `Ngữ văn ${gl} - Tập 2`, cover: 22000 },
+        { name: `Tiếng Anh ${gl}`, cover: 52000 },
+        { name: `Lịch sử ${gl}`, cover: 20000 },
+        { name: `Địa lí ${gl}`, cover: 24000 },
+        { name: `Vật lí ${gl}`, cover: 24000 },
+        { name: `Hóa học ${gl}`, cover: 24000 },
+        { name: `Sinh học ${gl}`, cover: 26000 },
+        { name: `Tin học ${gl}`, cover: 26000 },
+        { name: `Công nghệ ${gl}`, cover: 22000 },
+        { name: `Giáo dục KT & PL ${gl}`, cover: 20000 },
+        { name: `Giáo dục QP & AN ${gl}`, cover: 18000 },
+        { name: `Giáo dục thể chất ${gl}`, cover: 16000 },
+        { name: `Hoạt động TN, hướng nghiệp ${gl}`, cover: 18000 },
+        { name: `Âm nhạc ${gl}`, cover: 18000 },
+        { name: `Mĩ thuật ${gl}`, cover: 18000 },
+        { name: `Chuyên đề học tập Toán ${gl}`, cover: 16000 },
+        { name: `Chuyên đề học tập Ngữ văn ${gl}`, cover: 16000 },
+        { name: `Chuyên đề học tập Vật lí ${gl}`, cover: 16000 },
+        { name: `Chuyên đề học tập Hóa học ${gl}`, cover: 16000 },
+        { name: `Chuyên đề học tập Sinh học ${gl}`, cover: 16000 },
+        { name: `Chuyên đề học tập Lịch sử ${gl}`, cover: 16000 },
+        { name: `Chuyên đề học tập Địa lí ${gl}`, cover: 16000 },
+        { name: `Chuyên đề học tập GDKT&PL ${gl}`, cover: 16000 },
+        { name: `Chuyên đề học tập Tin học ${gl}`, cover: 16000 },
+        { name: `Chuyên đề học tập Công nghệ ${gl}`, cover: 16000 },
+        { name: `Chuyên đề học tập Âm nhạc ${gl}`, cover: 15000 },
+        { name: `Chuyên đề học tập Mĩ thuật ${gl}`, cover: 15000 }
+      ];
+    }
+
     const ADMIN_PASS = '123456';
-    const STORAGE_BOOKS = 'chosach_v13_books';
-    const STORAGE_ORDERS = 'chosach_v13_orders';
-    const STORAGE_INVOICES = 'chosach_v13_invoices';
-    const STORAGE_CASHFLOW = 'chosach_v13_cashflow';
-    const STORAGE_PAYOUTS = 'chosach_v13_payouts';
-    const STORAGE_REFUNDS = 'chosach_v13_refunds';
-    const STORAGE_ADMIN = 'chosach_v13_admin';
+    const STORAGE_BOOKS = 'chosach_v16_books';
+    const STORAGE_ORDERS = 'chosach_v16_orders';
+    const STORAGE_INVOICES = 'chosach_v16_invoices';
+    const STORAGE_CASHFLOW = 'chosach_v16_cashflow';
+    const STORAGE_PAYOUTS = 'chosach_v16_payouts';
+    const STORAGE_REFUNDS = 'chosach_v16_refunds';
+    const STORAGE_ADMIN = 'chosach_v16_admin';
 
     const RATES = { remote_sell: 0.10, mb_sell: 0.08, mb_rent_sgk: 0.20, mb_rent_flex: 0.30 };
     const SGK_RENT_PRICE = 80000;
@@ -801,22 +936,8 @@
       return { week, month, quarter: Math.round(month * 2.5 / 1000) * 1000, year: month * 6, deposit: Math.round(p * 0.5 / 1000) * 1000 };
     }
 
-    const SUBJECTS_15 = [
-      { name: 'Toán', cover: 32000 }, { name: 'Ngữ văn', cover: 28000 }, { name: 'Tiếng Anh', cover: 36000 },
-      { name: 'Vật lí', cover: 22000 }, { name: 'Hóa học', cover: 22000 }, { name: 'Sinh học', cover: 24000 },
-      { name: 'Lịch sử', cover: 18000 }, { name: 'Địa lí', cover: 22000 }, { name: 'Tin học', cover: 25000 },
-      { name: 'Công nghệ', cover: 20000 }, { name: 'Giáo dục KT&PL', cover: 19000 }, { name: 'GDQP & AN', cover: 17000 },
-      { name: 'GDTC', cover: 15000 }, { name: 'Hoạt động TN-HN', cover: 18000 }, { name: 'Mỹ thuật / Âm nhạc', cover: 16000 }
-    ];
-
-    function nowDateTime() {
-      const d = new Date();
-      return d.toLocaleDateString('vi-VN');
-    }
-    function currentQuarterKey() {
-      const d = new Date();
-      return `Q${Math.floor(d.getMonth() / 3) + 1}/${d.getFullYear()}`;
-    }
+    function nowDateTime() { return new Date().toLocaleDateString('vi-VN'); }
+    function currentQuarterKey() { const d = new Date(); return `Q${Math.floor(d.getMonth() / 3) + 1}/${d.getFullYear()}`; }
     function calcDueDateByDuration(duration) {
       const d = new Date();
       if (duration === 'week') d.setDate(d.getDate() + 7);
@@ -825,15 +946,12 @@
       else d.setMonth(d.getMonth() + 9);
       return d.toLocaleDateString('vi-VN');
     }
-    function durationLabel(dur) {
-      return { week: '1 Tuần', month: '1 Tháng', quarter: '1 Quý', year: '1 Năm học' }[dur] || '1 Năm học';
-    }
+    function durationLabel(dur) { return { week: '1 Tuần', month: '1 Tháng', quarter: '1 Quý', year: '1 Năm học' }[dur] || '1 Năm học'; }
     function depositTypeLabel(o) {
       if (o.rentType === 'sgk') return 'Cọc Thuê SGK (100k/bộ)';
       return { week: 'Cọc Thuê Tuần', month: 'Cọc Thuê Tháng', quarter: 'Cọc Thuê Quý', year: 'Cọc Thuê Năm (TK/Truyện)' }[o.duration] || 'Cọc Thuê';
     }
 
-    // Dữ liệu mặc định rỗng để đồng bộ sạch từ Google Sheets
     let books = JSON.parse(localStorage.getItem(STORAGE_BOOKS)) || [];
     let orders = JSON.parse(localStorage.getItem(STORAGE_ORDERS)) || [];
     let invoices = JSON.parse(localStorage.getItem(STORAGE_INVOICES)) || [];
@@ -871,10 +989,10 @@
       document.getElementById('mnav-admin').classList.toggle('hidden', !isAdmin);
       const authBtn = document.getElementById('btn-admin-auth');
       if (isAdmin) {
-        authBtn.className = 'bg-slate-900 hover:bg-slate-800 text-white px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition';
-        authBtn.innerHTML = `<i class="fa-solid fa-right-from-bracket"></i><span class="hidden sm:inline">Thoát Admin</span>`;
+        authBtn.className = 'bg-slate-900 hover:bg-slate-800 text-white px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 transition';
+        authBtn.innerHTML = `<i class="fa-solid fa-right-from-bracket"></i><span class="hidden sm:inline">Thoát</span>`;
       } else {
-        authBtn.className = 'bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition';
+        authBtn.className = 'bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 transition';
         authBtn.innerHTML = `<i class="fa-solid fa-lock"></i><span class="hidden sm:inline">Admin</span>`;
       }
     }
@@ -905,11 +1023,11 @@
       ['market', 'sell', 'refund', 'admin'].forEach(t => {
         document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
         document.getElementById('nav-' + t).className = (t === 'admin' && !isAdmin ? 'hidden ' : '') + (t === tab
-          ? 'px-3.5 py-2 rounded-lg text-sm font-bold bg-white text-emerald-700 shadow-sm transition'
-          : 'px-3.5 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition');
+          ? 'px-3 py-1.5 rounded-lg text-xs lg:text-sm font-bold bg-white text-emerald-700 shadow-sm transition whitespace-nowrap'
+          : 'px-3 py-1.5 rounded-lg text-xs lg:text-sm font-semibold text-slate-600 hover:text-slate-900 transition whitespace-nowrap');
         document.getElementById('mnav-' + t).className = (t === 'admin' && !isAdmin ? 'hidden ' : '') + (t === tab
-          ? 'px-2.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700'
-          : 'px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-500');
+          ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700'
+          : 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-500');
       });
       if (tab === 'market') renderMarket();
       if (tab === 'admin') renderAdmin();
@@ -957,25 +1075,17 @@
       const orderId = document.getElementById('rf-order-id').value.trim();
       const matchedOrder = orders.find(x => x.id.toLowerCase() === orderId.toLowerCase());
       const rfObj = {
-        id: 'rf' + Date.now(),
-        orderId,
+        id: 'rf' + Date.now(), orderId,
         trackingCode: document.getElementById('rf-tracking').value.trim(),
         sellerName: document.getElementById('rf-seller-name').value.trim(),
         sellerPhone: document.getElementById('rf-seller-phone').value.trim(),
         reason: document.getElementById('rf-reason').value.trim(),
         proofImg: refundProofDataUrl,
         feeAmount: matchedOrder ? (matchedOrder.adminFee || 0) : 0,
-        status: 'pending',
-        createdAt: nowDateTime()
+        status: 'pending', createdAt: nowDateTime()
       };
-      refundRequests.unshift(rfObj);
-      saveData();
-
-      await syncToSheet('addRefund', {
-        ...rfObj,
-        images: rfObj.proofImg ? [rfObj.proofImg] : []
-      });
-
+      refundRequests.unshift(rfObj); saveData();
+      await syncToSheet('addRefund', { ...rfObj, images: rfObj.proofImg ? [rfObj.proofImg] : [] });
       refundProofDataUrl = '';
       document.getElementById('rf-proof-preview').classList.add('hidden');
       e.target.reset();
@@ -998,7 +1108,7 @@
     function openBookDetailModal(id) {
       const b = books.find(x => x.id === id); if (!b) return;
       const isMB = b.channel === 'mb', isBundle = b.type === 'bundle', rem = isBundle ? (b.items || []).filter(i => !i.sold) : [];
-      const totalCountText = isBundle ? `${rem.length} quyển (trên bộ 15 quyển)` : '1 quyển';
+      const totalCountText = isBundle ? `${rem.length} quyển` : '1 quyển';
       const allowRentFlex = isMB && b.offerMode !== 'buy' && b.category !== 'SGK', allowBuy = !isMB || b.offerMode !== 'rent';
       const fp = getFlexRentPricing(b.originalPrice);
 
@@ -1010,10 +1120,10 @@
         : `<div class="bg-slate-50 border border-dashed border-slate-300 rounded-xl p-4 text-center text-xs text-slate-500">Người bán chưa tải ảnh chụp (đã kiểm duyệt độ mới ${b.condition}%).</div>`;
 
       const booksListHTML = isBundle
-        ? `<div class="bg-emerald-50/60 border border-emerald-200 rounded-xl p-3.5 text-xs space-y-1.5"><div class="font-extrabold text-emerald-900">Danh sách ${rem.length} tên sách trong bộ:</div><div class="flex flex-wrap gap-1.5">${rem.map(i => `<span class="bg-white border border-emerald-200 text-emerald-800 px-2 py-0.5 rounded-lg font-semibold">${i.name}</span>`).join('')}</div></div>`
+        ? `<div class="bg-emerald-50/60 border border-emerald-200 rounded-xl p-3.5 text-xs space-y-1.5"><div class="font-extrabold text-emerald-900">Danh sách ${rem.length} quyển trong bộ:</div><div class="flex flex-wrap gap-1.5">${rem.map(i => `<span class="bg-white border border-emerald-200 text-emerald-800 px-2 py-0.5 rounded-lg font-semibold">${i.name}</span>`).join('')}</div></div>`
         : '';
 
-      document.getElementById('bd-body').innerHTML = `${galleryHTML}<div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs"><div class="bg-slate-50 border border-slate-200 rounded-xl p-3"><div class="text-slate-500">Tổng số quyển</div><div class="font-extrabold text-slate-900 mt-0.5">${totalCountText}</div></div><div class="bg-slate-50 border border-slate-200 rounded-xl p-3"><div class="text-slate-500">Độ mới (AI)</div><div class="font-extrabold text-emerald-700 mt-0.5">${b.condition}%</div></div><div class="bg-slate-50 border border-slate-200 rounded-xl p-3 col-span-2 sm:col-span-1"><div class="text-slate-500">Môn / Chủ đề</div><div class="font-extrabold text-slate-900 mt-0.5">${b.subject || 'Tổng hợp'} (Lớp ${b.grade})</div></div></div><div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3.5 text-xs space-y-1"><div class="font-extrabold text-amber-900">Mô tả tình trạng từ người bán:</div><p class="text-slate-800 leading-relaxed">${b.description || 'Sách sử dụng cẩn thận, đảm bảo đúng chất lượng như cam kết.'}</p></div>${booksListHTML}`;
+      document.getElementById('bd-body').innerHTML = `${galleryHTML}<div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs"><div class="bg-slate-50 border border-slate-200 rounded-xl p-3"><div class="text-slate-500">Tổng số quyển</div><div class="font-extrabold text-slate-900 mt-0.5">${totalCountText}</div></div><div class="bg-slate-50 border border-slate-200 rounded-xl p-3"><div class="text-slate-500">Độ mới (AI)</div><div class="font-extrabold text-emerald-700 mt-0.5">${b.condition}%</div></div><div class="bg-slate-50 border border-slate-200 rounded-xl p-3 col-span-2 sm:col-span-1"><div class="text-slate-500">Khối lớp</div><div class="font-extrabold text-slate-900 mt-0.5">Lớp ${b.grade}</div></div></div><div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3.5 text-xs space-y-1"><div class="font-extrabold text-amber-900">Mô tả tình trạng từ người bán:</div><p class="text-slate-800 leading-relaxed">${b.description || 'Sách sử dụng cẩn thận, đảm bảo đúng chất lượng như cam kết.'}</p></div>${booksListHTML}`;
 
       document.getElementById('bd-footer').innerHTML = isBundle
         ? `<div class="text-xs font-bold text-emerald-700">Giá bán bộ: ${fmtVND(getBookSellPrice(b))} ${isMB ? '• Thuê: 80.000đ/năm' : ''}</div><button onclick="closeBookDetailModal();openBundleModal('${b.id}')" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-4 py-2 rounded-xl">Chọn Thuê / Mua lẻ</button>`
@@ -1046,20 +1156,20 @@
         if (b.type === 'bundle') {
           const rem = (b.items || []).filter(i => !i.sold), totalC = rem.reduce((s, i) => s + i.cover, 0), totalP = rem.reduce((s, i) => s + i.price, 0);
           const pct = totalC ? Math.round((1 - totalP / totalC) * 100) : 0, haveNames = rem.map(i => i.name);
-          const missingNames = SUBJECTS_15.map(s => s.name).filter(n => !haveNames.includes(n));
+          const missingNames = buildGradeBooks(b.grade).map(s => s.name).filter(n => !haveNames.includes(n));
           const headerHTML = hasImg
-            ? `<div class="relative h-48 bg-slate-100 cursor-pointer overflow-hidden" onclick="openBookDetailModal('${b.id}')"><img src="${b.images[0]}" class="w-full h-full object-cover" /><span class="absolute top-3 left-3 bg-emerald-600/90 text-white text-xs font-bold px-3 py-1 rounded-full">Tổng: ${rem.length}/15 quyển • Lớp ${b.grade}</span><span class="absolute bottom-2 right-2 bg-slate-900/75 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg">${b.images.length} ảnh thật</span></div>`
-            : `<div class="bg-gradient-to-r from-emerald-600 to-teal-500 text-white p-5 cursor-pointer" onclick="openBookDetailModal('${b.id}')"><span class="inline-flex items-center gap-1.5 bg-white/20 text-xs font-bold px-3 py-1 rounded-full">Tổng: ${rem.length}/15 quyển • Lớp ${b.grade}</span><h3 class="font-extrabold text-lg mt-2.5 leading-snug line-clamp-2">${b.title}</h3></div>`;
+            ? `<div class="relative h-48 bg-slate-100 cursor-pointer overflow-hidden" onclick="openBookDetailModal('${b.id}')"><img src="${b.images[0]}" class="w-full h-full object-cover" /><span class="absolute top-3 left-3 bg-emerald-600/90 text-white text-xs font-bold px-3 py-1 rounded-full">Tổng: ${rem.length} quyển • Lớp ${b.grade}</span><span class="absolute bottom-2 right-2 bg-slate-900/75 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg">${b.images.length} ảnh thật</span></div>`
+            : `<div class="bg-gradient-to-r from-emerald-600 to-teal-500 text-white p-5 cursor-pointer" onclick="openBookDetailModal('${b.id}')"><span class="inline-flex items-center gap-1.5 bg-white/20 text-xs font-bold px-3 py-1 rounded-full">Tổng: ${rem.length} quyển • Lớp ${b.grade}</span><h3 class="font-extrabold text-lg mt-2.5 leading-snug line-clamp-2">${b.title}</h3></div>`;
 
-          return `<div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">${headerHTML}${thumbsHTML}<div class="p-5 flex-1 flex flex-col gap-2.5">${hasImg ? `<h3 onclick="openBookDetailModal('${b.id}')" class="font-extrabold text-base text-slate-900 line-clamp-2 cursor-pointer">${b.title}</h3>` : ''}<div class="flex flex-wrap gap-1.5 text-xs font-bold"><span class="bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-lg">Mới ${b.condition}%</span><span class="bg-rose-50 text-rose-700 px-2.5 py-1 rounded-lg">-${pct}%</span>${isMB ? `<span class="bg-amber-50 text-amber-800 px-2.5 py-1 rounded-lg">Thuê 80k/năm</span>` : ''}</div><div class="text-xs text-slate-700 bg-slate-50 border border-slate-100 rounded-xl p-2.5 space-y-1"><div><strong>Tổng số:</strong> ${rem.length} quyển (${haveNames.join(', ')})</div>${b.description ? `<div class="text-slate-600 line-clamp-2"><strong>Mô tả:</strong> ${b.description}</div>` : ''}</div><div class="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-slate-100 mt-auto"><span><i class="fa-solid fa-location-dot mr-1 text-emerald-600"></i>${shortLoc} • ${b.seller}</span><button onclick="openBookDetailModal('${b.id}')" class="text-emerald-700 font-bold hover:underline">Xem chi tiết & ảnh</button></div><div class="flex items-end justify-between gap-3 pt-1"><div><div class="text-xs text-slate-400 line-through">${fmtVND(totalC)}</div><div class="text-2xl font-black text-emerald-700 leading-tight">${fmtVND(totalP)}</div></div><div class="flex flex-col gap-2 shrink-0"><button onclick="openBundleModal('${b.id}')" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm">Thuê / Mua lẻ</button>${missingNames.length ? `<button onclick="applyMissingFilter('${b.grade}', ${JSON.stringify(missingNames).replace(/"/g, '&quot;')}, '${b.title.replace(/'/g, '')}')" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold px-3.5 py-1.5 rounded-xl">Tìm ${missingNames.length} quyển thiếu</button>` : ''}</div></div></div></div>`;
+          return `<div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">${headerHTML}${thumbsHTML}<div class="p-5 flex-1 flex flex-col gap-2.5">${hasImg ? `<h3 onclick="openBookDetailModal('${b.id}')" class="font-extrabold text-base text-slate-900 line-clamp-2 cursor-pointer">${b.title}</h3>` : ''}<div class="flex flex-wrap gap-1.5 text-xs font-bold"><span class="bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-lg">Mới ${b.condition}%</span><span class="bg-rose-50 text-rose-700 px-2.5 py-1 rounded-lg">-${pct}%</span>${isMB ? `<span class="bg-amber-50 text-amber-800 px-2.5 py-1 rounded-lg">Thuê 80k/năm</span>` : ''}</div><div class="text-xs text-slate-700 bg-slate-50 border border-slate-100 rounded-xl p-2.5 space-y-1"><div class="line-clamp-2"><strong>Gồm ${rem.length} quyển:</strong> ${haveNames.join(', ')}</div>${b.description ? `<div class="text-slate-600 line-clamp-2"><strong>Mô tả:</strong> ${b.description}</div>` : ''}</div><div class="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-slate-100 mt-auto"><span><i class="fa-solid fa-location-dot mr-1 text-emerald-600"></i>${shortLoc} • ${b.seller}</span><button onclick="openBookDetailModal('${b.id}')" class="text-emerald-700 font-bold hover:underline">Xem chi tiết</button></div><div class="flex items-end justify-between gap-3 pt-1"><div><div class="text-xs text-slate-400 line-through">${fmtVND(totalC)}</div><div class="text-2xl font-black text-emerald-700 leading-tight">${fmtVND(totalP)}</div></div><div class="flex flex-col gap-2 shrink-0"><button onclick="openBundleModal('${b.id}')" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm">Thuê / Mua lẻ</button>${missingNames.length ? `<button onclick="applyMissingFilter('${b.grade}', ${JSON.stringify(missingNames).replace(/"/g, '&quot;')}, '${b.title.replace(/'/g, '')}')" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold px-3.5 py-1.5 rounded-xl">Tìm sách thiếu</button>` : ''}</div></div></div></div>`;
         }
 
         const pct = b.originalPrice ? Math.round((1 - b.price / b.originalPrice) * 100) : 0, fp = getFlexRentPricing(b.originalPrice);
         const headerHTML = hasImg
-          ? `<div class="relative h-48 bg-slate-100 cursor-pointer overflow-hidden" onclick="openBookDetailModal('${b.id}')"><img src="${b.images[0]}" class="w-full h-full object-cover" /><span class="absolute top-3 left-3 bg-emerald-600/90 text-white text-xs font-bold px-3 py-1 rounded-full">${isMB ? 'Trạm MB' : 'Bán từ xa'} • 1 quyển</span><span class="absolute bottom-2 right-2 bg-slate-900/75 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg">${b.images.length} ảnh thật</span></div>`
+          ? `<div class="relative h-48 bg-slate-100 cursor-pointer overflow-hidden" onclick="openBookDetailModal('${b.id}')"><img src="${b.images[0]}" class="w-full h-full object-cover" /><span class="absolute top-3 left-3 bg-emerald-600/90 text-white text-xs font-bold px-3 py-1 rounded-full">${isMB ? 'Trạm MB' : 'Bán từ xa'} • Lớp ${b.grade}</span><span class="absolute bottom-2 right-2 bg-slate-900/75 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg">${b.images.length} ảnh thật</span></div>`
           : `<div class="bg-gradient-to-r ${isMB ? 'from-emerald-600 to-teal-500' : 'from-indigo-600 to-blue-500'} text-white p-5 cursor-pointer" onclick="openBookDetailModal('${b.id}')"><span class="inline-flex items-center gap-1.5 bg-white/20 text-xs font-bold px-3 py-1 rounded-full">${isMB ? 'Trạm MB' : 'Bán từ xa'} • 1 quyển • Lớp ${b.grade}</span><h3 class="font-extrabold text-lg mt-2.5 leading-snug line-clamp-2">${b.title}</h3></div>`;
 
-        return `<div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">${headerHTML}${thumbsHTML}<div class="p-5 flex-1 flex flex-col gap-2.5">${hasImg ? `<h3 onclick="openBookDetailModal('${b.id}')" class="font-extrabold text-base text-slate-900 line-clamp-2 cursor-pointer">${b.title}</h3>` : ''}<div class="flex flex-wrap gap-1.5 text-xs font-bold"><span class="bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-lg">Mới ${b.condition}%</span><span class="bg-rose-50 text-rose-700 px-2.5 py-1 rounded-lg">-${pct}%</span>${allowRentFlex ? `<span class="bg-amber-50 text-amber-800 px-2.5 py-1 rounded-lg">Thuê từ ${fmtVND(fp.week)}/tuần</span>` : ''}</div><div class="text-xs text-slate-700 bg-slate-50 border border-slate-100 rounded-xl p-2.5 space-y-1"><div><strong>Tổng số:</strong> 1 quyển • <strong>Môn:</strong> ${b.subject}</div>${b.description ? `<div class="text-slate-600 line-clamp-2"><strong>Mô tả:</strong> ${b.description}</div>` : ''}</div><div class="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-slate-100 mt-auto"><span><i class="fa-solid fa-location-dot mr-1 text-emerald-600"></i>${shortLoc} • ${b.seller}</span><button onclick="openBookDetailModal('${b.id}')" class="text-emerald-700 font-bold hover:underline">Xem chi tiết & ảnh</button></div><div class="flex items-end justify-between gap-3 pt-1"><div><div class="text-xs text-slate-400 line-through">${fmtVND(b.originalPrice)}</div><div class="text-2xl font-black text-emerald-700 leading-tight">${allowBuy ? fmtVND(b.price) : fmtVND(fp.week) + '/tuần'}</div></div><div class="flex flex-col gap-2 shrink-0">${allowBuy ? `<button onclick="addSingleBuyToCart('${b.id}')" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-5 py-2.5 rounded-xl shadow-sm">Chọn mua</button>` : ''}${allowRentFlex ? `<button onclick="openRentDurationModal('${b.id}')" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold px-4 py-2 rounded-xl">Thuê (Tuần/Tháng)</button>` : ''}</div></div></div></div>`;
+        return `<div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">${headerHTML}${thumbsHTML}<div class="p-5 flex-1 flex flex-col gap-2.5">${hasImg ? `<h3 onclick="openBookDetailModal('${b.id}')" class="font-extrabold text-base text-slate-900 line-clamp-2 cursor-pointer">${b.title}</h3>` : ''}<div class="flex flex-wrap gap-1.5 text-xs font-bold"><span class="bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-lg">Mới ${b.condition}%</span><span class="bg-rose-50 text-rose-700 px-2.5 py-1 rounded-lg">-${pct}%</span>${allowRentFlex ? `<span class="bg-amber-50 text-amber-800 px-2.5 py-1 rounded-lg">Thuê từ ${fmtVND(fp.week)}/tuần</span>` : ''}</div><div class="text-xs text-slate-700 bg-slate-50 border border-slate-100 rounded-xl p-2.5 space-y-1"><div><strong>Môn:</strong> ${b.subject} • <strong>Lớp:</strong> ${b.grade}</div>${b.description ? `<div class="text-slate-600 line-clamp-2"><strong>Mô tả:</strong> ${b.description}</div>` : ''}</div><div class="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-slate-100 mt-auto"><span><i class="fa-solid fa-location-dot mr-1 text-emerald-600"></i>${shortLoc} • ${b.seller}</span><button onclick="openBookDetailModal('${b.id}')" class="text-emerald-700 font-bold hover:underline">Xem chi tiết</button></div><div class="flex items-end justify-between gap-3 pt-1"><div><div class="text-xs text-slate-400 line-through">${fmtVND(b.originalPrice)}</div><div class="text-2xl font-black text-emerald-700 leading-tight">${allowBuy ? fmtVND(b.price) : fmtVND(fp.week) + '/tuần'}</div></div><div class="flex flex-col gap-2 shrink-0">${allowBuy ? `<button onclick="addSingleBuyToCart('${b.id}')" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-5 py-2.5 rounded-xl shadow-sm">Chọn mua</button>` : ''}${allowRentFlex ? `<button onclick="openRentDurationModal('${b.id}')" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold px-4 py-2 rounded-xl">Thuê (Tuần/Tháng)</button>` : ''}</div></div></div></div>`;
       }).join('');
     }
 
@@ -1097,11 +1207,12 @@
       document.getElementById('modal-rent-line').classList.toggle('hidden', !showRent);
       document.getElementById('btn-modal-buy').classList.toggle('hidden', !showBuy);
       document.getElementById('modal-buy-line').classList.toggle('hidden', !showBuy);
-      const rem = (b.items || []).filter(s => !s.sold), missingNames = SUBJECTS_15.map(s => s.name).filter(n => !rem.map(x => x.name).includes(n));
+      const rem = (b.items || []).filter(s => !s.sold);
+      const missingNames = buildGradeBooks(b.grade).map(s => s.name).filter(n => !rem.map(x => x.name).includes(n));
       document.getElementById('modal-bundle-title').textContent = b.title;
       document.getElementById('modal-bundle-sub').textContent = `${b.seller} • ${formatLoc(b)}`;
       document.getElementById('modal-bundle-items').innerHTML = (b.items || []).map((s, idx) => s.sold ? `<div class="p-2.5 rounded-xl border bg-slate-100 text-slate-400 text-xs flex justify-between line-through"><span>${s.name}</span><span>Đã hết</span></div>` : `<label class="p-2.5 rounded-xl border hover:border-emerald-400 bg-white cursor-pointer flex items-center justify-between gap-2 text-xs"><span class="flex items-center gap-2 font-semibold"><input type="checkbox" class="m-chk accent-emerald-600" data-idx="${idx}" checked onchange="updateModalTotals()" />${s.name}</span><span class="text-slate-600 font-bold">Bán ${fmtVND(s.price)}</span></label>`).join('');
-      document.getElementById('modal-bundle-missing').innerHTML = missingNames.length ? `<strong>Thiếu (${missingNames.length}):</strong> ${missingNames.join(', ')}` : '<strong>Đủ 15/15</strong>';
+      document.getElementById('modal-bundle-missing').innerHTML = missingNames.length ? `<strong>Sách khác của Lớp ${b.grade} chưa có trong bộ:</strong> ${missingNames.join(', ')}` : '<strong>Đủ toàn bộ danh mục sách</strong>';
       updateModalTotals(); document.getElementById('bundle-modal').classList.remove('hidden');
     }
     function closeBundleModal() { document.getElementById('bundle-modal').classList.add('hidden'); activeBundleId = null; }
@@ -1173,6 +1284,7 @@
       if (isAdmin) switchTab('admin');
     }
 
+    // ====== FORM ĐĂNG BÁN: KẾT NỐI TRI THỨC (LỚP 1 - 12, CHỈ LIỆT KÊ TÊN SÁCH) ======
     function autoHalfPrice() { const orig = Number(document.getElementById('sell-original-price').value) || 0; document.getElementById('sell-price').value = Math.round(orig * 0.5 / 1000) * 1000; }
     function updateChannelFormUI() {
       const isMB = document.querySelector('input[name="channel"]:checked').value === 'mb';
@@ -1189,11 +1301,29 @@
       document.getElementById('bundle-fields').classList.toggle('hidden', !isBundle);
       calcPreviews();
     }
+    function onSellGradeChange() { initBundleChecklist(); }
+
     function initBundleChecklist() {
-      document.getElementById('bundle-checklist').innerHTML = SUBJECTS_15.map((s, idx) => `<label class="flex items-center gap-2 bg-slate-50 border px-2.5 py-2 rounded-lg text-xs cursor-pointer"><input type="checkbox" class="f-chk accent-emerald-600" data-idx="${idx}" ${idx < 10 ? 'checked' : ''} onchange="calcPreviews()" /><span class="truncate font-medium">${s.name}</span></label>`).join('');
+      const grade = document.getElementById('sell-grade').value;
+      const list = buildGradeBooks(grade);
+      document.getElementById('lbl-grade-num').textContent = grade;
+      document.getElementById('total-bundle-count').textContent = list.length;
+      document.getElementById('subject-suggestions').innerHTML = list.map(s => `<option value="${s.name}">`).join('');
+
+      document.getElementById('bundle-checklist').innerHTML = list.map((s, idx) => `
+        <label class="flex items-center gap-2 bg-slate-50 hover:bg-emerald-50/50 border border-slate-200 px-2.5 py-2 rounded-lg text-xs cursor-pointer transition">
+          <input type="checkbox" class="f-chk accent-emerald-600 shrink-0" data-idx="${idx}" checked onchange="calcPreviews()" />
+          <span class="truncate font-medium text-slate-800" title="${s.name}">${s.name}</span>
+        </label>
+      `).join('');
       calcPreviews();
     }
-    function selectPresetBundle(cnt) { document.querySelectorAll('.f-chk').forEach((c, i) => c.checked = i < cnt); calcPreviews(); }
+
+    function selectAllBundle(checked) {
+      document.querySelectorAll('.f-chk').forEach(c => c.checked = checked);
+      calcPreviews();
+    }
+
     function calcPreviews() {
       const isMB = document.querySelector('input[name="channel"]:checked').value === 'mb', sellRate = isMB ? RATES.mb_sell : RATES.remote_sell;
       const discount = Number(document.getElementById('bundle-discount').value);
@@ -1201,8 +1331,15 @@
       const orig = Number(document.getElementById('sell-original-price').value) || 0, price = Number(document.getElementById('sell-price').value) || 0, fee = Math.round(price * sellRate);
       const isSGK = document.getElementById('sell-category').value === 'SGK', fp = getFlexRentPricing(orig);
       document.getElementById('sell-saving-preview').innerHTML = `<div>Bán: <strong>${fmtVND(price)}</strong> | Hoa hồng ${sellRate*100}%: <strong>${fmtVND(fee)}</strong> | Chủ sách nhận: <strong>${fmtVND(price - fee)}</strong></div>` + (isMB && !isSGK ? `<div class="mt-1 text-amber-800">Thuê Trạm MB (Cọc ${fmtVND(fp.deposit)} • Hoa hồng 30%, Chủ sách nhận 70% cuối Quý): <strong>${fmtVND(fp.week)}/tuần</strong> • <strong>${fmtVND(fp.month)}/tháng</strong> • <strong>${fmtVND(fp.quarter)}/quý</strong> • <strong>${fmtVND(fp.year)}/năm</strong></div>` : '');
-      const checked = Array.from(document.querySelectorAll('.f-chk:checked')); document.getElementById('selected-bundle-count').textContent = checked.length;
-      let cover = 0, sale = 0; checked.forEach(c => { const s = SUBJECTS_15[Number(c.dataset.idx)]; cover += s.cover; sale += Math.round(s.cover * (1 - discount/100)/1000)*1000; });
+
+      const list = buildGradeBooks(document.getElementById('sell-grade').value);
+      const checked = Array.from(document.querySelectorAll('.f-chk:checked'));
+      document.getElementById('selected-bundle-count').textContent = checked.length;
+      let cover = 0, sale = 0;
+      checked.forEach(c => {
+        const s = list[Number(c.dataset.idx)];
+        if (s) { cover += s.cover; sale += Math.round(s.cover * (1 - discount/100)/1000)*1000; }
+      });
       const bFee = Math.round(sale * sellRate), sgkFee = Math.round(SGK_RENT_PRICE * RATES.mb_rent_sgk);
       document.getElementById('bundle-price-summary').innerHTML = `Giá bìa: ${fmtVND(cover)} • Bán: <strong>${fmtVND(sale)}</strong> (HH ${sellRate*100}%: ${fmtVND(bFee)})` + (isMB ? `<br/>Thuê SGK tại MB: <strong>${fmtVND(SGK_RENT_PRICE)}/năm</strong> (Cọc: ${fmtVND(SGK_RENT_DEPOSIT)} | HH 20%: ${fmtVND(sgkFee)} | Chủ sách nhận 80%: ${fmtVND(SGK_RENT_PRICE - sgkFee)})` : '');
     }
@@ -1245,12 +1382,13 @@
 
       let newBook = null;
       if (cat === 'SGK' && sellMode === 'bundle') {
+        const list = buildGradeBooks(grade);
         const checked = Array.from(document.querySelectorAll('.f-chk:checked')).map(c => Number(c.dataset.idx));
         if (!checked.length) return showToast('Chọn ít nhất 1 quyển.');
         const discount = Number(document.getElementById('bundle-discount').value);
-        const items = checked.map(idx => { const s = SUBJECTS_15[idx]; return { name: s.name, cover: s.cover, price: Math.round(s.cover * (1 - discount/100)/1000)*1000, sold: false }; });
-        const bookTitle = `${document.getElementById('sell-bundle-title').value.trim() || 'Bộ SGK Kết nối tri thức'} lớp ${grade} (${items.length}/15 quyển)`;
-        newBook = { id: 'b' + Date.now(), channel, offerMode, category: 'SGK', type: 'bundle', grade, title: bookTitle, subject: `Tổng hợp ${items.length} môn`, description, condition: lastAICondition, aiApproved: true, status: 'pending', depositStatus: isMB ? 'Chờ duyệt tại kho MB' : 'Chờ duyệt đăng 0đ', seller, phone, address, commune, province, images: [...uploadedImages], items, createdAt: nowDateTime() };
+        const items = checked.map(idx => { const s = list[idx]; return { name: s.name, cover: s.cover, price: Math.round(s.cover * (1 - discount/100)/1000)*1000, sold: false }; });
+        const bookTitle = `${document.getElementById('sell-bundle-title').value.trim() || 'Bộ SGK Kết nối tri thức với cuộc sống'} lớp ${grade} (${items.length} quyển)`;
+        newBook = { id: 'b' + Date.now(), channel, offerMode, category: 'SGK', type: 'bundle', grade, title: bookTitle, subject: items.map(i => i.name).join(', '), description, condition: lastAICondition, aiApproved: true, status: 'pending', depositStatus: isMB ? 'Chờ duyệt tại kho MB' : 'Chờ duyệt đăng 0đ', seller, phone, address, commune, province, images: [...uploadedImages], items, createdAt: nowDateTime() };
       } else {
         const title = document.getElementById('sell-title').value.trim(), subject = document.getElementById('sell-subject').value.trim();
         if (!title || !subject) return showToast('Nhập Tên sách và Môn học.');
@@ -1258,8 +1396,7 @@
         newBook = { id: 'b' + Date.now(), channel, offerMode: (isMB && cat === 'SGK') ? 'buy' : offerMode, category: cat, type: 'single', grade, title, subject, description, originalPrice: orig, price, condition: lastAICondition, aiApproved: true, status: 'pending', depositStatus: isMB ? 'Chờ duyệt tại kho MB' : 'Chờ duyệt đăng 0đ', seller, phone, address, commune, province, images: [...uploadedImages], createdAt: nowDateTime() };
       }
 
-      books.unshift(newBook);
-      saveData();
+      books.unshift(newBook); saveData();
       await syncToSheet('addBook', newBook);
 
       userPoints += 20; document.getElementById('user-points').textContent = userPoints;
@@ -1283,15 +1420,13 @@
       const type = document.getElementById('cf-type').value, amount = Number(document.getElementById('cf-amount').value) || 0, note = document.getElementById('cf-note').value.trim();
       if (!amount || !note) return;
       const cfObj = { id: 'cf' + Date.now(), dateTime: nowDateTime(), type, amount, note };
-      cashflow.unshift(cfObj);
-      saveData(); e.target.reset(); renderAdmin();
+      cashflow.unshift(cfObj); saveData(); e.target.reset(); renderAdmin();
       await syncToSheet('addCashflow', cfObj);
       showToast('Đã ghi sổ & đồng bộ Google Sheets.');
     }
 
     async function deleteCashflowEntry(id) {
-      cashflow = cashflow.filter(x => x.id !== id);
-      saveData(); renderAdmin();
+      cashflow = cashflow.filter(x => x.id !== id); saveData(); renderAdmin();
       await syncToSheet('deleteCashflow', { id });
       showToast('Đã xóa phiếu khỏi sổ & Google Sheets.');
     }
@@ -1324,8 +1459,7 @@
 
     async function togglePayoutPaid(key) {
       const willPay = !paidPayoutKeys.includes(key);
-      if (willPay) paidPayoutKeys.push(key);
-      else paidPayoutKeys = paidPayoutKeys.filter(k => k !== key);
+      if (willPay) paidPayoutKeys.push(key); else paidPayoutKeys = paidPayoutKeys.filter(k => k !== key);
       const [quarter, seller] = key.split('__');
       saveData(); renderAdmin();
       await syncToSheet('togglePayout', { quarter, seller, paid: willPay });
@@ -1343,8 +1477,7 @@
     async function approveDepositAndPublish(id) {
       const b = books.find(x => x.id === id); if (!b) return;
       b.depositStatus = b.channel === 'mb' ? 'Đã nhận tại kho MB' : 'Đã duyệt đăng 0đ';
-      b.status = 'available';
-      saveData(); renderAdmin(); updateKPIs();
+      b.status = 'available'; saveData(); renderAdmin(); updateKPIs();
       await syncToSheet('updateBookStatus', { id: b.id, status: b.status, depositStatus: b.depositStatus });
       showToast(`Đã duyệt "${b.title}" & cập nhật Google Sheets.`);
     }
@@ -1357,8 +1490,7 @@
     }
 
     async function deleteBook(id) {
-      books = books.filter(x => x.id !== id);
-      saveData(); renderAdmin(); updateKPIs();
+      books = books.filter(x => x.id !== id); saveData(); renderAdmin(); updateKPIs();
       await syncToSheet('deleteBook', { id });
       showToast('Đã xóa sách khỏi web & Google Sheets.');
     }
@@ -1487,7 +1619,6 @@
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `tai_chinh_cho_sach_${new Date().toISOString().slice(0,10)}.csv`; a.click();
     }
 
-    // Khởi tạo giao diện & tự động tải dữ liệu từ Google Sheets
     initBundleChecklist();
     updateChannelFormUI();
     updateSellFormUI();

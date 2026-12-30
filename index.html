@@ -261,7 +261,7 @@
               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
           </div>
 
-          <div class="border-t border-slate-100 pt-4 space-y-4">
+          <div id="sell-owner-wrap" class="border-t border-slate-100 pt-4 space-y-4">
             <h3 id="sell-owner-heading" class="text-sm font-extrabold text-slate-800">Thông tin chủ sách / Cộng tác viên</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
@@ -787,9 +787,9 @@
     const GRADE_LABELS = { TieuHoc: 'Tiểu học', THCS: 'THCS (6–9)', THPT: 'THPT (10–12)', Chung: 'Dùng chung' };
 
     const ST_KEYS = {
-      BOOKS: 'chosach_v25_books', ORDERS: 'chosach_v25_orders', INVOICES: 'chosach_v25_invoices',
-      CASHFLOW: 'chosach_v25_cashflow', PAYOUTS: 'chosach_v25_payouts', REFUNDS: 'chosach_v25_refunds',
-      CTVS: 'chosach_v25_ctvs', ADMIN: 'chosach_v25_admin', CUR_CTV: 'chosach_v25_cur_ctv'
+      BOOKS: 'chosach_v26_books', ORDERS: 'chosach_v26_orders', INVOICES: 'chosach_v26_invoices',
+      CASHFLOW: 'chosach_v26_cashflow', PAYOUTS: 'chosach_v26_payouts', REFUNDS: 'chosach_v26_refunds',
+      CTVS: 'chosach_v26_ctvs', ADMIN: 'chosach_v26_admin', CUR_CTV: 'chosach_v26_cur_ctv'
     };
 
     let books = JSON.parse(localStorage.getItem(ST_KEYS.BOOKS)) || [];
@@ -1340,6 +1340,12 @@
       const hasRent = isMB && offerMode !== 'buy';
 
       document.getElementById('mb-offer-wrap').classList.toggle('hidden', !isMB);
+      const ownerWrap = document.getElementById('sell-owner-wrap');
+      ownerWrap.classList.toggle('hidden', !isMB);
+      ['sell-seller', 'sell-phone', 'sell-address', 'sell-commune', 'sell-province'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.required = isMB;
+      });
       document.getElementById('card-ch-mb').className = isMB ? 'cursor-pointer border-2 border-emerald-500 bg-emerald-50/60 rounded-2xl p-4 flex items-center gap-3 transition' : 'cursor-pointer border-2 border-slate-200 bg-white rounded-2xl p-4 flex items-center gap-3 transition';
       document.getElementById('card-ch-remote').className = !isMB ? 'cursor-pointer border-2 border-indigo-500 bg-indigo-50/60 rounded-2xl p-4 flex items-center gap-3 transition' : 'cursor-pointer border-2 border-slate-200 bg-white rounded-2xl p-4 flex items-center gap-3 transition';
 
@@ -1423,8 +1429,11 @@
         condition: currentConditionScore, status: 'pending',
         depositStatus: isMB ? 'Chờ duyệt tại kho MB' : 'Chờ duyệt đăng 0đ',
         description: document.getElementById('sell-desc').value.trim(),
-        seller: document.getElementById('sell-seller').value.trim(), phone: normPhone(document.getElementById('sell-phone').value),
-        address: document.getElementById('sell-address').value.trim(), commune: document.getElementById('sell-commune').value.trim(), province: document.getElementById('sell-province').value.trim(),
+        seller: isMB ? document.getElementById('sell-seller').value.trim() : 'Người bán toàn quốc',
+        phone: isMB ? normPhone(document.getElementById('sell-phone').value) : '',
+        address: isMB ? document.getElementById('sell-address').value.trim() : '',
+        commune: isMB ? document.getElementById('sell-commune').value.trim() : '',
+        province: isMB ? document.getElementById('sell-province').value.trim() : 'Toàn quốc',
         images: [...uploadedImages], createdAt: nowDateTime()
       };
       books.unshift(newBook); saveData();

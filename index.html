@@ -400,15 +400,22 @@
 
         <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
           <div class="px-5 py-3.5 bg-amber-50 border-b border-amber-100 flex items-center justify-between">
-            <h3 class="font-extrabold text-sm text-amber-900"><i class="fa-solid fa-book-open-reader mr-1.5"></i>Chi Tiết Các Cuốn Đang Cho Thuê & Lịch Sử Thuê</h3>
-            <span id="ctv-rent-count" class="text-xs font-bold bg-amber-600 text-white px-2.5 py-0.5 rounded-full">0 đơn</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="font-extrabold text-sm text-amber-900"><i class="fa-solid fa-book-open-reader mr-1.5"></i>Chi Tiết Từng Lượt Cho Thuê, Gia Hạn &amp; Lịch Sử Thuê</h3>
+              <div class="inline-flex bg-white border border-amber-200 rounded-lg p-0.5 text-[11px]">
+                <button type="button" id="ctv-mode-week" onclick="setCTVViewMode('week')" class="px-2.5 py-1 rounded-md font-bold bg-amber-500 text-white transition">Tách từng tuần (2.800đ)</button>
+                <button type="button" id="ctv-mode-event" onclick="setCTVViewMode('event')" class="px-2.5 py-1 rounded-md font-bold text-amber-900 hover:bg-amber-50 transition">Theo từng đơn/lượt</button>
+              </div>
+            </div>
+            <span id="ctv-rent-count" class="text-xs font-bold bg-amber-600 text-white px-2.5 py-0.5 rounded-full">0 dòng</span>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-xs text-left">
               <thead class="bg-slate-50 text-slate-600 text-[11px] uppercase border-b">
                 <tr>
-                  <th class="px-4 py-3">Tên sách</th>
-                  <th class="px-4 py-3">Ngày cho thuê</th>
+                  <th class="px-4 py-3">Tên sách / Mã đơn</th>
+                  <th class="px-4 py-3">Loại lượt &amp; Người thuê</th>
+                  <th class="px-4 py-3">Ngày cho thuê / Kỳ tuần</th>
                   <th class="px-4 py-3">Ngày đến hạn trả</th>
                   <th class="px-4 py-3">Trạng thái</th>
                   <th class="px-4 py-3 text-right">Số tiền (70%)</th>
@@ -803,7 +810,7 @@
     let currentCTV = JSON.parse(localStorage.getItem(ST_KEYS.CUR_CTV)) || null;
 
     let cart = [], channelFilter = 'all', uploadedImages = [], refundProofDataUrl = '', currentConditionScore = 98;
-    let adminOrderSubMode = 'rent', sortByArea = false, ctvFilterPhone = '';
+    let adminOrderSubMode = 'rent', sortByArea = false, ctvFilterPhone = '', ctvRentViewMode = 'week';
 
     // ====== CHUẨN HÓA SỐ ĐIỆN THOẠI & NGÀY THÁNG (KHỚP 100% GOOGLE SHEETS) ======
     function normPhone(p) {
@@ -1079,6 +1086,104 @@
       }
     }
 
+    function setCTVViewMode(mode) {
+      ctvRentViewMode = mode === 'event' ? 'event' : 'week';
+      const btnW = document.getElementById('ctv-mode-week');
+      const btnE = document.getElementById('ctv-mode-event');
+      if (btnW && btnE) {
+        btnW.className = ctvRentViewMode === 'week'
+          ? 'px-2.5 py-1 rounded-md font-bold bg-amber-500 text-white transition'
+          : 'px-2.5 py-1 rounded-md font-bold text-amber-900 hover:bg-amber-50 transition';
+        btnE.className = ctvRentViewMode === 'event'
+          ? 'px-2.5 py-1 rounded-md font-bold bg-amber-500 text-white transition'
+          : 'px-2.5 py-1 rounded-md font-bold text-amber-900 hover:bg-amber-50 transition';
+      }
+      renderCTVDashboard(false);
+    }
+
+    function expandCTVRentalRows(ordersList, mode) {
+      // Sắp xếp tăng dần theo ngày để phân biệt Thuê mới / Gia hạn / Người khác thuê cùng 1 cuốn sách
+      const sorted = [...ordersList].sort((a, b) => {
+        const da = parseAnyDate(a.dateTime) || new Date(0);
+        const db = parseAnyDate(b.dateTime) || new Date(0);
+        return da - db || String(a.id || '').localeCompare(String(b.id || ''));
+      });
+
+      const lastByBook = new Map();
+      const events = [];
+
+      sorted.forEach(o => {
+        const title = o.items.map(i => cleanBookTitle(i.title)).filter(Boolean).join(', ');
+        const bookKey = title.trim().toLowerCase();
+        const buyerPhone = normPhone(o.buyerPhone);
+        const buyerLabel = o.buyerName || (buyerPhone ? maskPhone(buyerPhone) : 'Khách thuê');
+        const isGHOrder = String(o.id || '').indexOf('#GH-') === 0 || String(o.status || '').toLowerCase().indexOf('gia hạn') !== -1;
+
+        let loaiLuot = 'Thuê mới';
+        if (isGHOrder) {
+          loaiLuot = 'Gia hạn';
+        } else if (lastByBook.has(bookKey)) {
+          const prev = lastByBook.get(bookKey);
+          loaiLuot = (prev.buyerPhone && buyerPhone && prev.buyerPhone === buyerPhone)
+            ? 'Gia hạn'
+            : 'Người khác thuê';
+        }
+
+        const totalRent = Number(o.amount || WEEKLY_RENT_PRICE);
+        const weeks = Math.max(1, Math.round(totalRent / WEEKLY_RENT_PRICE));
+        const totalNet = Number(o.sellerNet || (weeks * CTV_SHARE_PER_WEEK));
+        const netPerWeek = Math.round(totalNet / weeks);
+        const isActive = !o.depositReturned && Number(o.deposit || 0) > 0;
+
+        events.push({
+          id: o.id,
+          title,
+          buyerLabel,
+          buyerPhone,
+          loaiLuot,
+          dateTime: o.dateTime,
+          dueDate: o.dueDate,
+          weeks,
+          totalNet,
+          netPerWeek,
+          isActive
+        });
+
+        lastByBook.set(bookKey, { buyerPhone, endDate: o.dueDate });
+      });
+
+      if (mode === 'event') {
+        return events.map(ev => ({
+          ...ev,
+          tuanLabel: ev.weeks > 1 ? `${ev.weeks} tuần` : '1 tuần',
+          tuNgay: fmtVNDate(ev.dateTime),
+          denNgay: fmtVNDate(ev.dueDate) || '-',
+          displayAmount: ev.totalNet
+        })).reverse();
+      }
+
+      // Chế độ mặc định: tách riêng từng tuần (1 lần cho thuê / gia hạn / người khác thuê đều thành các dòng riêng)
+      const weeklyRows = [];
+      events.forEach(ev => {
+        const startD = parseAnyDate(ev.dateTime) || new Date();
+        for (let w = 1; w <= ev.weeks; w++) {
+          const wStart = new Date(startD.getTime());
+          wStart.setDate(startD.getDate() + (w - 1) * 7);
+          const wEnd = new Date(wStart.getTime());
+          wEnd.setDate(wStart.getDate() + 6);
+          weeklyRows.push({
+            ...ev,
+            tuanLabel: ev.weeks > 1 ? `Tuần ${w}/${ev.weeks}` : 'Tuần 1',
+            tuNgay: fmtVNDate(wStart),
+            denNgay: fmtVNDate(wEnd),
+            displayAmount: ev.netPerWeek
+          });
+        }
+      });
+
+      return weeklyRows.reverse();
+    }
+
     function renderCTVDashboard(initQuarterList = false) {
       if (!currentCTV) return;
       const myPhone = normPhone(currentCTV.phone);
@@ -1112,11 +1217,12 @@
       let weekCnt = 0, weekNet = 0, monthCnt = 0, monthNet = 0, qNet = 0;
 
       myRentOrders.forEach(o => {
-        const net = Number(o.sellerNet || CTV_SHARE_PER_WEEK);
+        const wks = Math.max(1, Math.round((Number(o.amount) || WEEKLY_RENT_PRICE) / WEEKLY_RENT_PRICE));
+        const net = Number(o.sellerNet || (wks * CTV_SHARE_PER_WEEK));
         const d = parseAnyDate(o.dateTime);
         if (d) {
-          if (d >= startOfWeek) { weekCnt++; weekNet += net; }
-          if (d.getMonth() === curMonth && d.getFullYear() === curYear) { monthCnt++; monthNet += net; }
+          if (d >= startOfWeek) { weekCnt += wks; weekNet += net; }
+          if (d.getMonth() === curMonth && d.getFullYear() === curYear) { monthCnt += wks; monthNet += net; }
         }
         if (selectedQ === 'all' || (o.quarterKey || curQ) === selectedQ) {
           qNet += net;
@@ -1126,40 +1232,55 @@
       const isQPaid = selectedQ !== 'all' && isPayoutKeyPaid(selectedQ, currentCTV.name, myPhone);
       const qStatusText = selectedQ === 'all' ? 'Tổng hợp tất cả Quý' : (isQPaid ? 'Đã quyết toán' : 'Chờ quyết toán cuối Quý');
       const shownOrders = selectedQ === 'all' ? myRentOrders : myRentOrders.filter(o => (o.quarterKey || curQ) === selectedQ);
+      const displayRows = expandCTVRentalRows(shownOrders, ctvRentViewMode);
 
       document.getElementById('ctv-kpi-week').textContent = fmtVND(weekNet);
-      document.getElementById('ctv-kpi-week-sub').textContent = `${weekCnt} lượt thuê tuần này (2.800đ/tuần)`;
+      document.getElementById('ctv-kpi-week-sub').textContent = `${weekCnt} tuần thuê tuần này (2.800đ/tuần)`;
       document.getElementById('ctv-kpi-month').textContent = fmtVND(monthNet);
-      document.getElementById('ctv-kpi-month-sub').textContent = `${monthCnt} lượt thuê tháng ${curMonth + 1}/${curYear}`;
+      document.getElementById('ctv-kpi-month-sub').textContent = `${monthCnt} tuần thuê tháng ${curMonth + 1}/${curYear}`;
       document.getElementById('ctv-kpi-quarter').textContent = fmtVND(qNet);
       document.getElementById('ctv-kpi-quarter-range').textContent = qRange;
-      document.getElementById('ctv-kpi-quarter-sub').textContent = `${shownOrders.length} lượt • ${qStatusText}`;
+      document.getElementById('ctv-kpi-quarter-sub').textContent = `${displayRows.length} ${ctvRentViewMode === 'week' ? 'dòng tuần' : 'lượt thuê'} • ${qStatusText}`;
 
-      document.getElementById('ctv-rent-count').textContent = `${shownOrders.length} lượt`;
-      document.getElementById('ctv-rentals-tbody').innerHTML = shownOrders.length ? shownOrders.map(o => {
-        const title = o.items.map(i => cleanBookTitle(i.title)).filter(Boolean).join(', ');
-        const isActive = !o.depositReturned && o.deposit > 0;
-        const stBadge = isActive
+      document.getElementById('ctv-rent-count').textContent = ctvRentViewMode === 'week'
+        ? `${displayRows.length} dòng tuần`
+        : `${displayRows.length} lượt`;
+
+      document.getElementById('ctv-rentals-tbody').innerHTML = displayRows.length ? displayRows.map(r => {
+        const stBadge = r.isActive
           ? `<span class="bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded whitespace-nowrap">Đang cho thuê</span>`
           : `<span class="bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded whitespace-nowrap">Đã hoàn thành</span>`;
+        const typeBadgeClass = r.loaiLuot === 'Gia hạn'
+          ? 'bg-sky-100 text-sky-800'
+          : (r.loaiLuot === 'Người khác thuê' ? 'bg-purple-100 text-purple-800' : 'bg-emerald-50 text-emerald-800');
         return `<tr class="hover:bg-slate-50">
-          <td class="px-4 py-3 font-bold text-slate-900">${title}</td>
-          <td class="px-4 py-3 whitespace-nowrap">${fmtVNDate(o.dateTime)}</td>
-          <td class="px-4 py-3 font-semibold text-amber-800 whitespace-nowrap">${fmtVNDate(o.dueDate) || '-'}</td>
+          <td class="px-4 py-3">
+            <div class="font-bold text-slate-900">${r.title}</div>
+            <div class="text-[11px] text-slate-500">${r.id}</div>
+          </td>
+          <td class="px-4 py-3">
+            <span class="${typeBadgeClass} text-[10px] font-bold px-2 py-0.5 rounded whitespace-nowrap">${r.loaiLuot}</span>
+            <div class="text-[11px] text-slate-600 mt-0.5">${r.buyerLabel}</div>
+          </td>
+          <td class="px-4 py-3 whitespace-nowrap">
+            <div class="font-semibold text-slate-800">${r.tuNgay}</div>
+            <div class="text-[10px] text-amber-800 font-bold">${r.tuanLabel}</div>
+          </td>
+          <td class="px-4 py-3 font-semibold text-amber-800 whitespace-nowrap">${r.denNgay}</td>
           <td class="px-4 py-3">${stBadge}</td>
-          <td class="px-4 py-3 text-right font-black text-emerald-700 whitespace-nowrap">+${fmtVND(o.sellerNet || CTV_SHARE_PER_WEEK)}</td>
+          <td class="px-4 py-3 text-right font-black text-emerald-700 whitespace-nowrap">+${fmtVND(r.displayAmount)}</td>
         </tr>`;
-      }).join('') : `<tr><td colspan="5" class="text-center py-6 text-slate-400">Chưa có lượt thuê nào trong kỳ này. Hãy copy link kệ sách chia sẻ cho bạn bè!</td></tr>`;
+      }).join('') : `<tr><td colspan="6" class="text-center py-6 text-slate-400">Chưa có lượt thuê nào trong kỳ này. Hãy copy link kệ sách chia sẻ cho bạn bè!</td></tr>`;
 
       const foot = document.getElementById('ctv-rentals-tfoot');
       if (foot) {
-        if (shownOrders.length) {
+        if (displayRows.length) {
           const footLabel = selectedQ === 'all' ? 'Tổng cộng tất cả các Quý' : `Tổng cộng ${selectedQ} (${qRange})`;
           const footBadge = isQPaid
             ? `<span class="bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded whitespace-nowrap">Đã quyết toán</span>`
             : `<span class="bg-amber-200/80 text-amber-950 font-bold px-2 py-0.5 rounded whitespace-nowrap">${selectedQ === 'all' ? 'Tổng hợp' : 'Chờ quyết toán cuối Quý'}</span>`;
           foot.innerHTML = `<tr>
-            <td colspan="3" class="px-4 py-3 font-extrabold text-slate-900">${footLabel} • ${shownOrders.length} lượt thuê</td>
+            <td colspan="4" class="px-4 py-3 font-extrabold text-slate-900">${footLabel} • ${shownOrders.length} lượt (${displayRows.length} ${ctvRentViewMode === 'week' ? 'dòng tuần' : 'dòng'})</td>
             <td class="px-4 py-3">${footBadge}</td>
             <td class="px-4 py-3 text-right text-sm font-black text-emerald-800 whitespace-nowrap">+${fmtVND(qNet)}</td>
           </tr>`;
